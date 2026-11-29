@@ -648,7 +648,7 @@ Re-emit the arguments as valid JSON with exactly one reading.
 ```
 
 The host re-sends it, the model re-emits complete arguments, and the second call
-is the one that may execute:
+is the one that can pass the gate; host authorization still applies:
 
 ```json
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"liwenjson_gate","arguments":{"text":"{\"query\":\"weather in Paris\",\"limit\":3}","schema_json":{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer"}},"required":["query"]}}}}

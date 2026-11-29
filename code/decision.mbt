@@ -1,4 +1,5 @@
-// FR-34 — ExecutionDecision: one word for "may the caller act on this value".
+// FR-34 — ExecutionDecision: one word for whether a value passed the current
+// JSON/schema policy.
 //
 // Until now a caller had to read three fields (`exactness`, `ambiguous`, and
 // whether `repairs` is empty) and know that `for_execution()` refuses rather
@@ -14,12 +15,12 @@
 // `E011` before it raises `E010` (FR-27).
 
 ///|
-/// What a caller may do with a result (FR-34).
+/// What was checked for a result (FR-34).
 pub(all) enum ExecutionDecision {
   /// Valid JSON that needed nothing.
   Safe
   /// Only the notation was normalised: the value is byte-for-byte the value the
-  /// input already denoted, so the result may be executed.
+  /// input already denoted, so it passes the current JSON/schema policy.
   CosmeticRepair
   /// A repair invented, dropped, truncated or replaced a value
   /// (`Severity::Warning`). Correct for a display channel, not for an effect.
@@ -57,7 +58,8 @@ pub fn ExecutionDecision::name(self : ExecutionDecision) -> String {
 }
 
 ///|
-/// Whether the caller may execute: `Safe` and `CosmeticRepair` only.
+/// Whether the value passes the current JSON/schema policy: `Safe` and
+/// `CosmeticRepair` only.
 pub fn ExecutionDecision::is_safe(self : ExecutionDecision) -> Bool {
   match self {
     Safe | CosmeticRepair => true

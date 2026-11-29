@@ -1,5 +1,5 @@
-// FR-33 — RepairPlan: what was repaired, why, how risky it is, and
-// whether the caller may act on it.
+// FR-33 — RepairPlan: what was repaired, why, how risky it is, and whether the
+// value passes the current JSON/schema policy.
 //
 // FR-33, the *why*: `Repair` says `R005 at 1:21`; that is a diagnosis, not a
 // decision, because the caller still has to know what R005 does to the text.
@@ -14,7 +14,7 @@
 // loop is:
 //
 //   let plan = @liwenjson.analyze(arguments, options=@liwenjson.Options::for_agent())
-//   if plan.is_executable() { execute(plan.value) } else { send(plan.prompt()) }
+//   if plan.is_executable() { dispatch_after_host_authorization(plan.value) } else { send(plan.prompt()) }
 //
 // Confidence is deliberately a class, not a probability: LIWENJSON has no
 // calibration data, and a number that looks like a probability but is not one
@@ -219,7 +219,7 @@ pub(all) struct RepairPlan {
   /// Whether any repair admitted a second reading (FR-27).
   ambiguous : Bool
   completeness : Completeness
-  /// What the caller may do (FR-34).
+  /// What was checked (FR-34).
   decision : ExecutionDecision
   /// The refusal as feedback for the model, when there was one (FR-28).
   retry_hint : RetryHint?
@@ -331,7 +331,8 @@ fn classify_refusal(
 }
 
 ///|
-/// Whether the caller may execute the plan (FR-34).
+/// Whether the value passes the current JSON and provided declaration checks
+/// (FR-34).
 pub fn RepairPlan::is_executable(self : RepairPlan) -> Bool {
   self.decision.is_safe() && self.value is Some(_)
 }

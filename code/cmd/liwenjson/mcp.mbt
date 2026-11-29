@@ -674,8 +674,8 @@ fn tool_result(text : String, is_error : Bool, structured? : Json) -> Json {
 /// complete copies of the same JSON on the wire — the payload twice, plus the
 /// repaired document inside each copy. A host pays for every byte of it, and
 /// the model reads the text channel, so the text channel now says what the
-/// model needs: the decision, whether it may execute, and the sentence to
-/// send back when it may not. The machine-readable payload stays in
+/// model needs: the decision, whether it passed the JSON/schema checks, and the
+/// sentence to send back when it may not. The machine-readable payload stays in
 /// `structuredContent`, once.
 fn mcp_summary(meth : String, result : Json) -> String {
   let sb = StringBuilder()

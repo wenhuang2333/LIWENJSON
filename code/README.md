@@ -379,7 +379,7 @@ prints the full help, which is in Chinese). The English reference:
 | --- | --- |
 | `liwenjson [file]` | Read a file or stdin, write the repaired JSON to stdout. |
 | `liwenjson repair [file]` | The default action, spelled out: the document and nothing else. |
-| `liwenjson explain [file]` | Full analysis: what was repaired, why, how risky, and whether it may execute; on a refusal, the retry hint. Exit code 0 when executable, 5 when refused. |
+| `liwenjson explain [file]` | Full analysis: what was repaired, why, how risky, and whether the value passes the current JSON and provided declaration checks; on a refusal, the retry hint. Exit code 0 when executable, 5 when refused. |
 | `liwenjson readiness [file]` | Field-readiness curve: when each top-level field becomes final. |
 | `liwenjson llm [file]` | Feed a provider event stream through the adapter; one result JSON per tool call. |
 | `liwenjson serve` | Long-lived stdio protocol ([`docs/PROTOCOL.md`](docs/PROTOCOL.md)): one request JSON per line, one response JSON per line. |
