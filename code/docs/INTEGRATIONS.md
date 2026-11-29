@@ -669,8 +669,8 @@ The dispatch contract is exercised by these local artifacts:
   report for engine 1.5.4 and plugin candidate 0.2.1.
 
 The report records 39/39 passing cases, zero gate/serve/dispatch false passes or
-false rejects, and one expected cross-entry difference. Its baseline is commit
-`8583154f5005a4bfa4a14ebddab8ff746b67a90d`, not the final working-tree increment.
+false rejects, and one expected cross-entry difference. Its baseline is the clean
+increment commit `92f057d976dd58ba45dcbec4b8ba364e18d04526`, not the public `v1.5.4` tag.
 The harness uses a fake DSH context and a synthetic dispatch counter, with no
 network or model provider. Provider terminal states and `root_ready` revocation
 are deterministic fixtures, not recordings of real provider frames; it does not

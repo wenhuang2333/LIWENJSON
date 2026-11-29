@@ -20,7 +20,7 @@
 | Profile matrix | **5/5 通过** |
 | tarball 真宿主检查 | **通过**；真实 tarball、隔离 `DSH_HOME` 与真宿主检查 |
 | real Harness dispatch evidence | **通过**；DeepSeek Harness `0.2.2-rc.2`，候选 `liwenjson-dsh@0.2.1` + `liwenjson@1.5.4`；合法写入 `1` 次、恢复写入 `1` 次、拒绝 `1` 次且 denied dispatch `0`、拒绝文件未创建，见 [`EVAL_REAL_HARNESS.json`](EVAL_REAL_HARNESS.json) |
-| 公开可复现性 | **无**；0.2.1 尚无注册表 tarball 或发布后 `gitHead` 结果 |
+| 公开可复现性 | 源码已公开（增量提交 `92f057d`）；0.2.1 尚无注册表 tarball 或发布后 `gitHead` 结果 |
 
 这些证据覆盖当前候选的精确依赖 `liwenjson@1.5.4`，不能回填为旧 `1.5.3`
 测试记录，也不能证明公开发布的 0.2.0 具有相同行为。
@@ -56,7 +56,7 @@ tarball 并完成注册表检查后，才能闭环新产物的追溯问题。
 | DSH-1126-01 | 已修：`deny` 与 `allow-unverified` 在 enforce 下优先于 `onUnverifiable`；shadow 仍一律允许 | `test/run.mjs` 的 3×2 全组合与 original-only 回归 |
 | DSH-1126-02 | 已修：mount 的 `plugin` 固定为插件名，版本改用 `pluginVersion` | `test/run.mjs` mount/decide 一致性；`scripts/report.mjs` |
 | DSH-1126-03 | 已修：发布说明明确版本/发布状态，不含白名单外链接 | `scripts/package-check.mjs` 检查版本与全部打包 Markdown 相对链接；`scripts/registry-check.mjs` 核对已发布 tarball |
-| DSH-1126-04 | **未闭环**：当前工作树尚未提交，不能声称注册表 `gitHead` 已修复 | 下方“源码追溯”与“发布后门”必须逐项执行 |
+| DSH-1126-04 | **部分闭环**：插件源码已随增量提交 `92f057d` 公开入库；注册表 `gitHead` 修复仍须实际发布 0.2.1 后核验 | 下方“源码追溯”与“发布后门”必须逐项执行 |
 | DSH-1126-05 | 已修：中英文 locale 都明确仅覆盖共享工具 pipeline | `scripts/package-check.mjs` 锁定文案口径 |
 | DSH-1126-06 | 已说明：测试命令与 npm development scripts 仅适用于源码 checkout | 两份 README；tarball 仍不含 `test/` 与 `scripts/` |
 | DSH-1126-07 | 已修：仅 `action: deny` 的原因写“工具未运行” | `test/run.mjs` allow/deny × enforce/shadow 回归 |
@@ -107,8 +107,8 @@ REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>
 
 ## 源码追溯（未来发布前必须）
 
-旧 0.2.0 的 npm `gitHead` `ea96d92` 不含 `plugin/`。当前候选必须从已提交、干净的
-插件源码打包，不能复用该错误元数据：
+旧 0.2.0 的 npm `gitHead` `ea96d92` 不含 `plugin/`。候选源码已随增量提交 `92f057d`
+公开入库；发布仍必须从已提交、干净的插件源码打包，不能复用该错误元数据：
 
 ```sh
 repo=$(git rev-parse --show-toplevel)

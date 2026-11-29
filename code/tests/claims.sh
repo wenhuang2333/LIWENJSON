@@ -241,6 +241,7 @@ if [ "$moonmcp_rc" -eq 0 ]; then
   moonmcp_values="$(python3 - "$moonmcp_tmp" docs/EVAL_MOONMCP.json <<'PY'
 import importlib.util
 import json
+import subprocess
 import sys
 
 spec = importlib.util.spec_from_file_location("moonmcp_pilot", "tests/moonmcp_pilot.py")
@@ -254,7 +255,14 @@ assert doc["assertionsPassed"] is True
 assert doc["host"] == "moonbitstack/moonmcp"
 assert doc["hostVersion"] == doc["versions"]["moonmcp"] == "0.2.2"
 assert doc["engineVersion"] == doc["versions"]["engine"] == pilot.engine_version()
-assert doc["baseline"]["commit"] == pilot.git_output("rev-parse", "HEAD")
+# A report cannot name the commit that carries it. Accept HEAD or an ancestor
+# whose stable content still matches, the same rule the pilot --compare uses.
+head = pilot.git_output("rev-parse", "HEAD")
+doc_commit = doc["baseline"]["commit"]
+assert doc_commit == head or subprocess.run(
+    ["git", "merge-base", "--is-ancestor", doc_commit, head], check=False
+).returncode == 0, "baseline commit is neither HEAD nor an ancestor"
+assert pilot.stable_report(doc) == pilot.stable_report(fresh)
 assert doc["sampleSize"] == {
     "coldStartProcesses": 5,
     "warmupCaseCalls": 4,
@@ -887,7 +895,15 @@ else
     "provider-max-tokens", "provider-refused", "root-ready-revoked"]) {
     assert.ok(categories.has(category), category);
   }
-  assert.equal(doc.baseline.commit, b.commit);
+  // The report cannot name the commit that carries it; an ancestor with equal
+  // stable content is the same rule the moonmcp comparator uses.
+  const gitCp = require("node:child_process");
+  const isAncestor = (a, h) => {
+    try { gitCp.execFileSync("git", ["merge-base", "--is-ancestor", a, h], { stdio: "ignore" }); return true; }
+    catch { return false; }
+  };
+  assert.ok(doc.baseline.commit === b.commit || isAncestor(doc.baseline.commit, b.commit),
+    "baseline commit is neither HEAD nor an ancestor");
   assert.equal(doc.baseline.engineBundleSha256, b.engineBundleSha256);
   assert.ok(Array.isArray(doc.records) && doc.records.length === n && doc.records.every((r) => r.pass));
   assert.deepEqual(doc.records.map((r) => r.id), fresh.records.map((r) => r.id));

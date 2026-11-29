@@ -47,6 +47,11 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
+      # The bundled registry index predates the pinned async/moonmcp deps.
+      - name: Refresh the registry index
+        working-directory: code
+        run: moon update
+
       - name: Build the probe and the demo bundle
         working-directory: code
         run: |
@@ -142,6 +147,11 @@ jobs:
           if ($installed -ne $env:MOONBIT_INSTALL_VERSION) {
             throw "moonc is $installed, expected $env:MOONBIT_INSTALL_VERSION (the pin did not take effect)"
           }
+
+      - name: Refresh the registry index
+        working-directory: code
+        shell: bash
+        run: moon update
 
       - name: Build the CLI (Unix)
         if: runner.os != 'Windows'

@@ -18,10 +18,10 @@
         "samples": 10
       },
       "clientE2EMs": {
-        "max": 0.093708,
-        "mean": 0.0611062,
-        "median": 0.056854,
-        "min": 0.044625,
+        "max": 0.0845,
+        "mean": 0.06626255,
+        "median": 0.06525,
+        "min": 0.051375,
         "samples": 20
       },
       "dispatchMs": {
@@ -155,9 +155,9 @@
   },
   "assertionsPassed": true,
   "baseline": {
-    "commit": "8583154f5005a4bfa4a14ebddab8ff746b67a90d",
-    "dirty": true,
-    "dirtyStatus": " M .github/SECURITY.md\n M .github/workflows/ci.yml\n M .gitignore\n M NOTICE\n M README.md\n M code/CHANGELOG.md\n M code/README.md\n M code/README.zh.md\n M code/SECURITY.md\n M code/api.mbt\n M code/cmd/liwenjson/args.mbt\n M code/cmd/liwenjson/main.mbt\n M code/cmd/liwenjson/mcp.mbt\n M code/docs/ACCEPTANCE.md\n M code/docs/EVAL.md\n M code/docs/EVAL_AMBIGUITY.md\n M code/docs/EVAL_PATHS.md\n M code/docs/INTEGRATIONS.md\n M code/docs/MCP.md\n M code/docs/PROTOCOL.md\n M code/docs/SPEC.md\n M code/examples/agent_loop/main.mbt\n M code/hint.mbt\n M code/hint_wbtest.mbt\n M code/llm/provider_wbtest.mbt\n M code/moon.mod\n M code/npm/vendor/liwenjson.js\n M code/options_wbtest.mbt\n M code/pkg.generated.mbti\n M code/plan.mbt\n M code/plan_wbtest.mbt\n M code/prop_wbtest.mbt\n M code/python/tests/test_readme.py\n M code/tests/claims.sh\n M code/tests/cli_smoke.sh\n M code/tests/conformance/run_conformance.py\n M code/tests/hook_replay.py\n M code/tests/published_docs.sh\n M code/text.mbt\n M static/demo/index.html\n M static/demo/liwenjson.js\n M static/demo/mcp-claude/README.md\n?? .claude/\n?? .github/workflows/release-platform.yml\n?? .qoder/\n?? code/docs/ADJUDICATION.md\n?? code/docs/AI_USAGE.md\n?? code/docs/EVAL_ADJUDICATION.json\n?? code/docs/EVAL_DEMO.json\n?? code/docs/EVAL_MOONMCP.json\n?? code/docs/EVAL_PLATFORM_MACOS.json\n?? code/docs/EVAL_PLATFORM_MACOS_CLEAN.json\n?? code/docs/EVAL_SCHEMA_SUITE.json\n?? code/docs/REPRODUCE.md\n?? code/docs/REVIEW.md\n?? code/examples/moonmcp_middleware/\n?? code/tests/adjudication/\n?? code/tests/eval/official_schema_suite.py\n?? code/tests/eval/third_party/json-schema-test-suite/\n?? code/tests/moonmcp_pilot.py\n?? code/tests/release_platform_check.py\n?? plugin/"
+    "commit": "92f057d976dd58ba45dcbec4b8ba364e18d04526",
+    "dirty": false,
+    "dirtyStatus": ""
   },
   "binary": {
     "path": "/Users/zhanshishan/Desktop/Moonbit 黑客松/code/_build/native/release/build/examples/moonmcp_middleware/moonmcp_middleware.exe",
@@ -188,10 +188,10 @@
           "samples": 5
         },
         "clientE2EMs": {
-          "max": 0.093708,
-          "mean": 0.07459980000000001,
-          "median": 0.071583,
-          "min": 0.057083,
+          "max": 0.0845,
+          "mean": 0.07604999999999999,
+          "median": 0.074166,
+          "min": 0.070792,
           "samples": 5
         },
         "dispatchMs": {
@@ -335,10 +335,10 @@
           "samples": 0
         },
         "clientE2EMs": {
-          "max": 0.077541,
-          "mean": 0.05984160000000001,
-          "median": 0.0565,
-          "min": 0.049958,
+          "max": 0.073209,
+          "mean": 0.0659584,
+          "median": 0.063459,
+          "min": 0.061333,
           "samples": 5
         },
         "dispatchMs": {
@@ -482,10 +482,10 @@
           "samples": 5
         },
         "clientE2EMs": {
-          "max": 0.064875,
-          "mean": 0.057499999999999996,
-          "median": 0.056625,
-          "min": 0.051625,
+          "max": 0.0725,
+          "mean": 0.0653582,
+          "median": 0.064208,
+          "min": 0.060583,
           "samples": 5
         },
         "dispatchMs": {
@@ -629,10 +629,10 @@
           "samples": 0
         },
         "clientE2EMs": {
-          "max": 0.068542,
-          "mean": 0.0524834,
-          "median": 0.049459,
-          "min": 0.044625,
+          "max": 0.066292,
+          "mean": 0.0576836,
+          "median": 0.057917,
+          "min": 0.051375,
           "samples": 5
         },
         "dispatchMs": {
@@ -759,17 +759,17 @@
     "executed": 5,
     "latencyMs": {
       "initializeE2eMs": {
-        "max": 2.421208,
-        "mean": 2.1759082,
-        "median": 2.21275,
-        "min": 1.900625,
+        "max": 2.070125,
+        "mean": 1.954075,
+        "median": 2.00075,
+        "min": 1.755,
         "samples": 5
       },
       "spawnToInitializeMs": {
-        "max": 3.409333,
-        "mean": 3.0567414,
-        "median": 3.084166,
-        "min": 2.667541,
+        "max": 3.163167,
+        "mean": 2.8015418,
+        "median": 2.770167,
+        "min": 2.481084,
         "samples": 5
       }
     },
@@ -798,8 +798,8 @@
     "raw": [
       {
         "correct": true,
-        "initializeE2eMs": 2.421208,
-        "initializeE2eNs": 2421208,
+        "initializeE2eMs": 2.048458,
+        "initializeE2eNs": 2048458,
         "process": 1,
         "reply": {
           "id": 1,
@@ -839,13 +839,13 @@
             "protocolVersion": "2025-06-18"
           }
         },
-        "spawnToInitializeMs": 3.409333,
-        "spawnToInitializeNs": 3409333
+        "spawnToInitializeMs": 3.163167,
+        "spawnToInitializeNs": 3163167
       },
       {
         "correct": true,
-        "initializeE2eMs": 2.21275,
-        "initializeE2eNs": 2212750,
+        "initializeE2eMs": 2.00075,
+        "initializeE2eNs": 2000750,
         "process": 2,
         "reply": {
           "id": 1,
@@ -885,13 +885,13 @@
             "protocolVersion": "2025-06-18"
           }
         },
-        "spawnToInitializeMs": 3.084166,
-        "spawnToInitializeNs": 3084166
+        "spawnToInitializeMs": 2.755541,
+        "spawnToInitializeNs": 2755541
       },
       {
         "correct": true,
-        "initializeE2eMs": 2.3115,
-        "initializeE2eNs": 2311500,
+        "initializeE2eMs": 2.070125,
+        "initializeE2eNs": 2070125,
         "process": 3,
         "reply": {
           "id": 1,
@@ -931,13 +931,13 @@
             "protocolVersion": "2025-06-18"
           }
         },
-        "spawnToInitializeMs": 3.218334,
-        "spawnToInitializeNs": 3218334
+        "spawnToInitializeMs": 2.770167,
+        "spawnToInitializeNs": 2770167
       },
       {
         "correct": true,
-        "initializeE2eMs": 2.033458,
-        "initializeE2eNs": 2033458,
+        "initializeE2eMs": 1.896042,
+        "initializeE2eNs": 1896042,
         "process": 4,
         "reply": {
           "id": 1,
@@ -977,13 +977,13 @@
             "protocolVersion": "2025-06-18"
           }
         },
-        "spawnToInitializeMs": 2.904333,
-        "spawnToInitializeNs": 2904333
+        "spawnToInitializeMs": 2.83775,
+        "spawnToInitializeNs": 2837750
       },
       {
         "correct": true,
-        "initializeE2eMs": 1.900625,
-        "initializeE2eNs": 1900625,
+        "initializeE2eMs": 1.755,
+        "initializeE2eNs": 1755000,
         "process": 5,
         "reply": {
           "id": 1,
@@ -1023,8 +1023,8 @@
             "protocolVersion": "2025-06-18"
           }
         },
-        "spawnToInitializeMs": 2.667541,
-        "spawnToInitializeNs": 2667541
+        "spawnToInitializeMs": 2.481084,
+        "spawnToInitializeNs": 2481084
       }
     ],
     "rawLength": 5,
@@ -1276,8 +1276,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.093708,
-      "e2eNs": 93708,
+      "e2eMs": 0.0845,
+      "e2eNs": 84500,
       "iteration": 1,
       "measured": true,
       "reply": {
@@ -1349,8 +1349,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.077541,
-      "e2eNs": 77541,
+      "e2eMs": 0.073209,
+      "e2eNs": 73209,
       "iteration": 1,
       "measured": true,
       "reply": {
@@ -1415,8 +1415,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.064875,
-      "e2eNs": 64875,
+      "e2eMs": 0.066917,
+      "e2eNs": 66917,
       "iteration": 1,
       "measured": true,
       "reply": {
@@ -1482,8 +1482,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.054708,
-      "e2eNs": 54708,
+      "e2eMs": 0.066292,
+      "e2eNs": 66292,
       "iteration": 1,
       "measured": true,
       "reply": {
@@ -1545,8 +1545,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.071583,
-      "e2eNs": 71583,
+      "e2eMs": 0.079042,
+      "e2eNs": 79042,
       "iteration": 2,
       "measured": true,
       "reply": {
@@ -1618,8 +1618,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.0565,
-      "e2eNs": 56500,
+      "e2eMs": 0.068333,
+      "e2eNs": 68333,
       "iteration": 2,
       "measured": true,
       "reply": {
@@ -1684,8 +1684,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.0615,
-      "e2eNs": 61500,
+      "e2eMs": 0.0725,
+      "e2eNs": 72500,
       "iteration": 2,
       "measured": true,
       "reply": {
@@ -1751,8 +1751,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.049459,
-      "e2eNs": 49459,
+      "e2eMs": 0.057917,
+      "e2eNs": 57917,
       "iteration": 2,
       "measured": true,
       "reply": {
@@ -1814,8 +1814,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.06475,
-      "e2eNs": 64750,
+      "e2eMs": 0.07175,
+      "e2eNs": 71750,
       "iteration": 3,
       "measured": true,
       "reply": {
@@ -1887,8 +1887,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.051334,
-      "e2eNs": 51334,
+      "e2eMs": 0.063458,
+      "e2eNs": 63458,
       "iteration": 3,
       "measured": true,
       "reply": {
@@ -1953,8 +1953,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.051625,
-      "e2eNs": 51625,
+      "e2eMs": 0.064208,
+      "e2eNs": 64208,
       "iteration": 3,
       "measured": true,
       "reply": {
@@ -2020,8 +2020,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.045083,
-      "e2eNs": 45083,
+      "e2eMs": 0.051375,
+      "e2eNs": 51375,
       "iteration": 3,
       "measured": true,
       "reply": {
@@ -2083,8 +2083,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.057083,
-      "e2eNs": 57083,
+      "e2eMs": 0.074166,
+      "e2eNs": 74166,
       "iteration": 4,
       "measured": true,
       "reply": {
@@ -2156,8 +2156,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.049958,
-      "e2eNs": 49958,
+      "e2eMs": 0.063459,
+      "e2eNs": 63459,
       "iteration": 4,
       "measured": true,
       "reply": {
@@ -2222,8 +2222,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.052875,
-      "e2eNs": 52875,
+      "e2eMs": 0.060583,
+      "e2eNs": 60583,
       "iteration": 4,
       "measured": true,
       "reply": {
@@ -2289,8 +2289,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.068542,
-      "e2eNs": 68542,
+      "e2eMs": 0.054209,
+      "e2eNs": 54209,
       "iteration": 4,
       "measured": true,
       "reply": {
@@ -2352,8 +2352,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.085875,
-      "e2eNs": 85875,
+      "e2eMs": 0.070792,
+      "e2eNs": 70792,
       "iteration": 5,
       "measured": true,
       "reply": {
@@ -2425,8 +2425,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.063875,
-      "e2eNs": 63875,
+      "e2eMs": 0.061333,
+      "e2eNs": 61333,
       "iteration": 5,
       "measured": true,
       "reply": {
@@ -2491,8 +2491,8 @@
       "correct": true,
       "dispatchIncrement": 1,
       "dispatchedThisCall": true,
-      "e2eMs": 0.056625,
-      "e2eNs": 56625,
+      "e2eMs": 0.062583,
+      "e2eNs": 62583,
       "iteration": 5,
       "measured": true,
       "reply": {
@@ -2558,8 +2558,8 @@
       "correct": true,
       "dispatchIncrement": 0,
       "dispatchedThisCall": false,
-      "e2eMs": 0.044625,
-      "e2eNs": 44625,
+      "e2eMs": 0.058625,
+      "e2eNs": 58625,
       "iteration": 5,
       "measured": true,
       "reply": {
@@ -2659,10 +2659,10 @@
         "samples": 2
       },
       "clientE2EMs": {
-        "max": 0.105292,
-        "mean": 0.08105224999999999,
-        "median": 0.0819165,
-        "min": 0.055084,
+        "max": 0.113667,
+        "mean": 0.08532300000000001,
+        "median": 0.0832085,
+        "min": 0.061208,
         "samples": 4
       },
       "dispatchMs": {
@@ -2776,8 +2776,8 @@
         "correct": true,
         "dispatchIncrement": 1,
         "dispatchedThisCall": true,
-        "e2eMs": 0.105292,
-        "e2eNs": 105292,
+        "e2eMs": 0.113667,
+        "e2eNs": 113667,
         "iteration": 0,
         "measured": false,
         "reply": {
@@ -2849,8 +2849,8 @@
         "correct": true,
         "dispatchIncrement": 0,
         "dispatchedThisCall": false,
-        "e2eMs": 0.075583,
-        "e2eNs": 75583,
+        "e2eMs": 0.084417,
+        "e2eNs": 84417,
         "iteration": 0,
         "measured": false,
         "reply": {
@@ -2915,8 +2915,8 @@
         "correct": true,
         "dispatchIncrement": 1,
         "dispatchedThisCall": true,
-        "e2eMs": 0.08825,
-        "e2eNs": 88250,
+        "e2eMs": 0.082,
+        "e2eNs": 82000,
         "iteration": 0,
         "measured": false,
         "reply": {
@@ -2982,8 +2982,8 @@
         "correct": true,
         "dispatchIncrement": 0,
         "dispatchedThisCall": false,
-        "e2eMs": 0.055084,
-        "e2eNs": 55084,
+        "e2eMs": 0.061208,
+        "e2eNs": 61208,
         "iteration": 0,
         "measured": false,
         "reply": {

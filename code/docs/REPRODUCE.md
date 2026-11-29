@@ -155,7 +155,7 @@ printf '%s\n' \
 公开基线是 2026-11-27 发布的 [`v1.5.4`](https://github.com/wenhuang2333/LIWENJSON/releases/tag/v1.5.4)，
 Release 带 8 个资产；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500)
 与当前 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881)
-均成功。当前 HEAD `8583154` 还有未发布、未提交增量，不能把工作树结果写成 tag 结果。
+均成功。本期增量已提交为 [`92f057d`](https://github.com/wenhuang2333/LIWENJSON/commit/92f057d976dd58ba45dcbec4b8ba364e18d04526)（未打 tag、未发布），不能把增量结果写成 `v1.5.4` tag 结果。
 
 ```bash
 export LIWENJSON_VERSION=v1.5.4
@@ -317,7 +317,7 @@ node tests/adjudication/run.mjs \
 node tests/adjudication/demo.mjs       # 工具体纯计数器，side effects=0
 ```
 
-报告写 baseline commit `8583154f5005a4bfa4a14ebddab8ff746b67a90d`，但生成时工作树有未提交增量；因此它是**工作树证据**，
+报告写 baseline commit `92f057d976dd58ba45dcbec4b8ba364e18d04526`，生成时工作树干净；因此它是**增量提交证据**，
 不是公开 `v1.5.4` tag 的结果。npm 与 DSH 显式注入同一份本地候选引擎，
 `baseline.engineBundleSha256` 绑定 `code/npm/index.cjs` 与 `code/npm/vendor/liwenjson.js`，
 不把插件公开依赖的旧引擎行为混入候选比较。重跑会刷新时间、环境与路径，应连同工作树状态一起审阅。

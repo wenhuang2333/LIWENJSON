@@ -81,6 +81,13 @@ jobs:
             exit 1
           fi
 
+      # A clean runner only has the registry index bundled with the installer,
+      # which predates the pinned async/moonmcp dependencies; without a refresh
+      # the build plan cannot resolve them.
+      - name: Refresh the registry index
+        working-directory: code
+        run: moon update
+
       - name: Type check (warnings are errors)
         working-directory: code
         run: moon check --deny-warn
@@ -438,6 +445,14 @@ jobs:
             exit 1
           }
 
+      - name: Refresh the registry index
+        working-directory: code
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          moon update
+
       # `moon check` without `--target native` consults the multi-backend index,
       # which records `cmd/liwenjson` as already checked because that package is
       # `supported_targets = "native"`; a type error there then goes unnoticed
@@ -534,6 +549,10 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Refresh the registry index
+        working-directory: code
+        run: moon update
 
       - uses: actions/setup-python@v5
         with:

@@ -24,7 +24,7 @@
 | Engineering depth and implementation strength | Fixed [`v1.5.4`](https://github.com/wenhuang2333/LIWENJSON/releases/tag/v1.5.4) tag and [release commit](https://github.com/wenhuang2333/LIWENJSON/commit/cb36f74f7251a00f202fbcc9de003e2da6ac3797), checksummed installer, clean macOS [acceptance](ACCEPTANCE.md), real [DSH host](../../plugin/test/real-harness.mjs) and [moonmcp handler](../examples/moonmcp_middleware/main.mbt) body counts. | DSH is unpublished candidate `0.2.1`; moonmcp is local, sequential, canonicalized-object evidence. Windows/Linux clean CI and the increment commit/PR are still open. |
 | Technical contribution and problem solving | [A06–A11](../tests/adjudication/cases.jsonl) cover equal/conflicting and nested/chunked duplicate keys; [A16–A17](../tests/adjudication/cases.jsonl) cover exact `9007199254740993` versus JavaScript rounding; [A38](../tests/adjudication/cases.jsonl) records `root_ready → root_invalid`. See [method](ADJUDICATION.md) and [SR-40/SR-41](SPEC.md). | Equal duplicates remain policy-dependent; the large-integer JS/native difference is declared, not hidden. Readiness is provisional; only a normal provider end, final gate and host authorization permit dispatch. |
 | Ecosystem increment | [Mooncakes `zhanshishan/liwenjson` 0.16.0](https://mooncakes.io/docs/zhanshishan/liwenjson), the independently sourced [318-case JSONTestSuite evaluation](EVAL_INDEPENDENT.md), the fixed-revision [40-case official Schema subset](EVAL_SCHEMA_SUITE.json) with MIT provenance, the unpublished [39-case corpus](../tests/adjudication/cases.jsonl) and [report](EVAL_ADJUDICATION.json), and the [moonmcp pilot](../examples/moonmcp_middleware/main.mbt). | A local external-host adapter is not an external-maintainer rerun. External-maintainer reproduction and its machine-readable result remain open. |
-| Development and verification | [Commit history](https://github.com/wenhuang2333/LIWENJSON/commits/main), [main CI](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881), [reproduction](REPRODUCE.md), [AI task/participation/verification record](AI_USAGE.md), the [machine-readable adjudication report](EVAL_ADJUDICATION.json), and the [official Schema subset report](EVAL_SCHEMA_SUITE.json). | `n=39`, Apple M5/10 logical CPUs/24 GiB, baseline `8583154` dirty; gate `0/23` and `0/16`, native gate `0/22` and `0/17`, dispatch `0/26` and `0/13`, retry `1/1`; five cold processes and stage timings are descriptive, not an SLA or cross-platform comparison. |
+| Development and verification | [Commit history](https://github.com/wenhuang2333/LIWENJSON/commits/main), [main CI](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881), [reproduction](REPRODUCE.md), [AI task/participation/verification record](AI_USAGE.md), the [machine-readable adjudication report](EVAL_ADJUDICATION.json), and the [official Schema subset report](EVAL_SCHEMA_SUITE.json). | `n=39`, Apple M5/10 logical CPUs/24 GiB, baseline `92f057d` clean; gate `0/23` and `0/16`, native gate `0/22` and `0/17`, dispatch `0/26` and `0/13`, retry `1/1`; five cold processes and stage timings are descriptive, not an SLA or cross-platform comparison. |
 
 ### Platform evidence matrix
 
@@ -36,9 +36,9 @@
 | Windows x86_64 | `liwenjson-windows-x86_64.exe` | [`release-platform.yml`](../../.github/workflows/release-platform.yml) | Artifact exists; clean install/MCP run pending. |
 | Intel macOS | None | Not supported by the pinned MoonBit target matrix | Not claimed. |
 
-## Unpublished working-tree increments
+## Increment commit (outside the public tag)
 
-Current HEAD is `8583154`; the worktree is dirty. These increments are **not** part of the public tag:
+The increment is committed as [`92f057d`](https://github.com/wenhuang2333/LIWENJSON/commit/92f057d976dd58ba45dcbec4b8ba364e18d04526) on `main`; the public baseline remains `8583154` / tag `v1.5.4`. Its first main CI run ([46282905902](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46282905902)) failed because a clean runner could not resolve the newly pinned `moonbitlang/async` / `moonbitstack/moonmcp` registry dependencies; a follow-up commit runs `moon update` before the first moon command in every building workflow. These increments are **not** part of the public tag:
 
 - Model-facing retry hints are context-free by default; raw context is diagnostic-only via `RetryHint::to_diagnostic_prompt()` and `--retry-hint-context` (`hint.mbt`, `cmd/liwenjson/args.mbt`).
 - The agent loop stops when a refusal is not automatically retryable (`examples/agent_loop/main.mbt`).
@@ -46,7 +46,7 @@ Current HEAD is `8583154`; the worktree is dirty. These increments are **not** p
 - A pinned moonmcp `0.2.2` external-host middleware proves gate → authorization → canonicalized-object binding → dispatch with actual handler body counts (`examples/moonmcp_middleware/main.mbt`); this pilot is sequential and does not claim raw-text, duplicate-key, provider-terminal or request-ID evidence.
 - A fixed-revision official JSON Schema Test Suite subset adds 30 upstream cases plus 10 explicitly local cases, with per-case provenance, MIT license, subset hashing and a machine-readable 40/40 result.
 - Release-platform installation checks were added; Windows remains unverified.
-- DSH plugin `0.2.1` is a local candidate only; public plugin baseline remains `0.2.0`.
+- DSH plugin `0.2.1` source is committed but unpublished; the public plugin baseline remains `0.2.0`.
 
 ## Results and reproduction
 
@@ -69,7 +69,7 @@ Current working-tree engine, package, and corpus figures were freshly derived by
 
 Navigation: [root README](../../README.md) · [acceptance and reproduction](ACCEPTANCE.md) · [reproduction guide](REPRODUCE.md) · [truth evaluation](EVAL.md) · [differential report](DIVERGENCES.md) · [readiness](READINESS.md) · [memory baseline](MEMORY.md) · [adjudication report](EVAL_ADJUDICATION.json) · [adjudication method](ADJUDICATION.md) · [moonmcp dispatch evidence](EVAL_MOONMCP.json) · [official Schema subset](EVAL_SCHEMA_SUITE.json) · [AI usage](AI_USAGE.md).
 
-The adjudication report records baseline commit `8583154f5005a4bfa4a14ebddab8ff746b67a90d`, but it was generated from a dirty worktree. Treat it as working-tree evidence, not a `v1.5.4` tag result.
+The adjudication report records baseline commit `92f057d976dd58ba45dcbec4b8ba364e18d04526`, generated from a clean worktree at that commit. Treat it as increment-commit evidence, not a `v1.5.4` tag result.
 
 ## Open items
 
@@ -77,6 +77,6 @@ The adjudication report records baseline commit `8583154f5005a4bfa4a14ebddab8ff7
 2. Reproduce and fix the public Nightly failure; the local million-case native rerun passes after the malformed UTF-16 guard, but no public rerun exists yet.
 3. Review and publish DSH `0.2.1` separately if accepted.
 4. Obtain a fixed-version external maintainer/moonmcp rerun with machine-readable dispatch evidence.
-5. Commit the reviewed working-tree increment and retain its commit/PR; `8583154` is the public baseline, not the increment commit.
+5. Done: the reviewed increment is committed as [`92f057d`](https://github.com/wenhuang2333/LIWENJSON/commit/92f057d976dd58ba45dcbec4b8ba364e18d04526) on `main`; `8583154` remains the public baseline. The follow-up registry-index fix and its green main CI run are the current CI evidence.
 6. Confirm the existing-project maintenance entry with the organizers, verify the current official Feishu form and competition-group notice, use the GitHub ID as the group nickname, and retain a valid submission/review receipt. The official page currently says dates follow the official notice; an earlier form read showed 2026-11-30 23:59:59 Asia/Shanghai, so re-confirm the live form before submitting. If organizers require the new-project application path, its one-page Markdown must be finalized by the contestant (the form says not AI-written), include at least three complete use scenarios, and point to at least ten meaningful commits. No form submission, group change, or review receipt is present here.
 7. Keep two-version local streaming replay deferred until an external pilot actually needs it, as the report recommends.
