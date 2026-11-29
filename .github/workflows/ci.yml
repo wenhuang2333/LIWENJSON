@@ -245,7 +245,7 @@ jobs:
               "$LIWENJSON_DIR/liwenjson" --version &&
               node code/tests/adjudication/compare_versions.mjs \
                 --baseline "$LIWENJSON_DIR/liwenjson" \
-                --candidate ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
+                --candidate code/_build/native/release/build/cmd/liwenjson/liwenjson.exe \
                 --baseline-tag "$LIWENJSON_VERSION" \
                 --out "$RUNNER_TEMP/EVAL_VERSION_COMPARE.json"
           } >"$log" 2>&1; then
