@@ -20,7 +20,11 @@ cat >"$work/asset" <<'EOF'
 printf 'liwenjson 1.5.4\n'
 EOF
 chmod +x "$work/asset"
-hash="$(shasum -a 256 "$work/asset" | awk '{print $1}')"
+if command -v sha256sum >/dev/null 2>&1; then
+  hash="$(sha256sum "$work/asset" | awk '{print $1}')"
+else
+  hash="$(shasum -a 256 "$work/asset" | awk '{print $1}')"
+fi
 printf '%s  %s\n' "$hash" "$asset" >"$work/SHA256SUMS"
 
 cat >"$work/bin/curl" <<'EOF'
