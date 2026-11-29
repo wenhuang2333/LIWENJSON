@@ -21,6 +21,10 @@
 # reporting success on the figures it managed to derive before the failure.
 set -euo pipefail
 
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  trap 'rc=$?; printf "::error::claims.sh command failed at line %s: %s (exit %s)\n" "$LINENO" "$BASH_COMMAND" "$rc" >&2' ERR
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CODE="$ROOT/code"
 ACC="$CODE/docs/ACCEPTANCE.md"
@@ -42,6 +46,9 @@ DERIVED=()
 fail() {
  FAIL=$((FAIL + 1))
  printf 'FAIL %s\n' "$1" >&2
+ if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  printf '::error::%s\n' "$1" >&2
+ fi
 }
 
 # derive <key> <value> <command>...
