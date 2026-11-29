@@ -21,9 +21,9 @@
 
 **dsh 插件**：`liwenjson-dsh@0.2.0` 已于 2026-11-25 发布到 npm，把同一执行门接到 DeepSeek Harness 的 `ctx.tools.guard()`；安装方式为 `dsh plugin --profile <name> add liwenjson-dsh`。它与本项目的 `liwenjson` 是两个独立的包。本地 `0.2.1` 是未发布候选；候选 DSH real Harness evidence：`71/71` 单测、`0.2.1` 插件、`0.2.2-rc.2` 宿主，合法写入 `1` 次、拒绝 `1` 次且 denied dispatch `0`，见 [`EVAL_REAL_HARNESS.json`](plugin/docs/EVAL_REAL_HARNESS.json)。
 
-**公开基线**：[`v1.5.4`](https://github.com/wenhuang2333/LIWENJSON/releases/tag/v1.5.4) 于 2026-11-27 发布，带 8 个资产；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500) 与当前 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881) 均成功。当前 HEAD `8583154` 还有未提交增量；下文 39 例裁决是**工作树证据**，不是公开 tag 结果。
+**公开基线**：[`v1.5.4`](https://github.com/wenhuang2333/LIWENJSON/releases/tag/v1.5.4) 于 2026-11-27 发布，带 8 个资产；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500) 与增量前 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881) 均成功；本期代码修复由 [main CI 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371) 全绿验证。本期增量从 [`92f057d`](https://github.com/wenhuang2333/LIWENJSON/commit/92f057d976dd58ba45dcbec4b8ba364e18d04526) 起已提交并推送到 `main`；下文 39 例裁决是**本期增量证据**，不是公开 tag 结果。
 
-**平台验证边界**：官方 `v1.5.4` 的 macOS arm64 安装已在本机核验，SHA256 为 `ebf31436d2f6edb005e6ccd44e79896f36c8d05be8ad00e1bc0ea73e71001c07`，conformance `19/19`、MCP strict `13/13`（[本机报告](code/docs/EVAL_PLATFORM_MACOS.json)）。Windows 官方安装由 [`release-platform.yml`](.github/workflows/release-platform.yml) 自动化，但尚未实际运行，不能算已验证。[Nightly 46202504314](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46202504314) 的 native long-run 失败已在本机复现为孤立 UTF-16 代理触发核心词法器 abort；修复后同一百万例配置在本机通过，但公开 Nightly 仍需重新运行才能称全绿。
+**平台验证边界**：官方 `v1.5.4` 的 macOS arm64 安装已在本机核验，SHA256 为 `ebf31436d2f6edb005e6ccd44e79896f36c8d05be8ad00e1bc0ea73e71001c07`，conformance `19/19`、MCP strict `13/13`（[本机报告](code/docs/EVAL_PLATFORM_MACOS.json)）。[release-platform run 46286910022](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46286910022) 已在干净的 Windows 与 Ubuntu runner 上通过固定 tag 的安装、版本、conformance 与 MCP 检查。[Nightly 46202504314](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46202504314) 的 native long-run 失败已在本机复现为孤立 UTF-16 代理触发核心词法器 abort；修复后同一百万例配置在本机通过，但公开 Nightly 仍需重新运行才能称全绿。
 
 ## 功能亮点
 
@@ -51,7 +51,7 @@
 | 覆盖率门（有未覆盖行的文件口径） | `5177/5578` |
 | wasm-gc 产物体积 | `121.2 KiB` |
 | MCP 契约：真实二进制对真实 `outputSchema` | `13/13 响应通过` |
-| 39 例跨入口派发裁决（工作树） | `39/39`；gate false-pass/reject `0/23`、`0/16`，dispatch `0/26`、`0/13`（分母分别为应拒绝/应放行）；retry `1/1`，见 [EVAL_ADJUDICATION.json](code/docs/EVAL_ADJUDICATION.json) |
+| 39 例跨入口派发裁决（本期增量） | `39/39`；gate false-pass/reject `0/23`、`0/16`，dispatch `0/26`、`0/13`（分母分别为应拒绝/应放行）；retry `1/1`，见 [EVAL_ADJUDICATION.json](code/docs/EVAL_ADJUDICATION.json) |
 | 真实模型端到端，Responses API，脚本 `code/tests/live_model_audit_v2.py` | `34/34 检查通过` |
 | 真实 Claude Code 会话：强制 `PreToolUse` 门 | 拒绝 `touch pwned.txt`，文件未创建；放行 `echo read-only-ok` |
 | 真实 Claude Code 交互式会话，pty，客户端版本 2.1.319 | 回答 `pong`；`touch pwned.txt` 被 hook 拦下，文件未创建 |

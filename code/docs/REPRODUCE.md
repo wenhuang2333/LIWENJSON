@@ -154,7 +154,7 @@ printf '%s\n' \
 
 公开基线是 2026-11-27 发布的 [`v1.5.4`](https://github.com/wenhuang2333/LIWENJSON/releases/tag/v1.5.4)，
 Release 带 8 个资产；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500)
-与当前 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881)
+与当前 [main CI 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371)
 均成功。本期增量已提交为 [`92f057d`](https://github.com/wenhuang2333/LIWENJSON/commit/92f057d976dd58ba45dcbec4b8ba364e18d04526)（未打 tag、未发布），不能把增量结果写成 `v1.5.4` tag 结果。
 
 ```bash
@@ -198,6 +198,8 @@ node code/tests/adjudication/compare_versions.mjs \
 
 对照报告记录两个二进制的版本/SHA256、语料哈希、逐例机器裁决、分片一致性和重试结果；
 它不把 CLI 门结果冒充宿主动作，实际派发计数仍由 `EVAL_ADJUDICATION.json` 单独测量。
+公开 CI [run 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371)
+的 `adjudication-report` 制品包含该对照生成的 `EVAL_VERSION_COMPARE.json`。
 
 ## 4. 差分测试（TC-D）
 

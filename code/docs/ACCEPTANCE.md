@@ -10,7 +10,7 @@
 | 2 | GitHub 仓库公开可访问，提交记录清晰 | 满足 | <https://github.com/wenhuang2333/LIWENJSON> 公开（visibility `public`，Apache-2.0）；提交按主题拆分，`git log --oneline` 可直接审阅 |
 | 3 | 源代码结构清晰，能够完成声明的核心功能 | 满足 | `code/` 单扁平包是引擎，`cmd/` 是 CLI，`llm/` 是 provider 适配，`npm/`、`python/` 是同引擎包装；目录表见 README「目录结构」。修复、流式部分解析、执行档、JSON Schema 桥与 MCP server 都由此实现 |
 | 4 | 提供 README，说明项目目标、安装方式、使用方法和示例，并可复现 | 满足 | README 的「功能亮点 / 快速上手 / 使用说明 / 技术栈」覆盖目标、四种安装方式、MCP 与 Node/MoonBit 用法；复现命令见本文件「复现」与 `code/CONTRIBUTING.md` |
-| 5 | 使用持续集成，覆盖检查、构建、测试流程 | 满足 | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) 覆盖 MoonBit 检查、格式、四后端测试、CLI/MCP/差分/覆盖率/打包、Windows 与外部 oracle；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500) 和 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881) 成功。新增工作树增量仍需推送后由同一工作流验证 |
+| 5 | 使用持续集成，覆盖检查、构建、测试流程 | 满足 | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) 覆盖 MoonBit 检查、格式、四后端测试、CLI/MCP/差分/覆盖率/打包、Windows 与外部 oracle；固定 tag 的 [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500) 和增量前 [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881) 成功；本期代码修复由 [main CI 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371) 全绿验证 |
 | 6 | 至少一个可运行示例或最小使用样例 | 满足 | 两个端到端示例 `examples/agent_gate`、`examples/agent_loop`，以及下文「样例」中的 CLI 与 MoonBit 最小调用；浏览器演示控制台由同一引擎的 JS 产物驱动 |
 | 7 | 完整测试，覆盖核心功能路径 | 满足 | 白盒测试 `*_wbtest.mbt` 覆盖修复规则、黄金用例、性质、流式分块、字节级 fuzz 与错误码；四个后端共享 `386/386`，native `387/387`（另含 1 个 moonmcp 宿主集成测试）；CLI 冒烟、协议一致性、MCP 契约、npm 与 Python 包各有独立测试，数字见下表 |
 | 8 | 发布到 mooncakes.io | 满足 | `zhanshishan/liwenjson@0.16.0`（对应 GitHub `v1.5.4`）。`moon search liwenjson` 命中 0.16.0，`moon add zhanshishan/liwenjson` 可直接安装 |
@@ -33,9 +33,9 @@
 | 真值评测（协议先冻结） | `1200` 条，恢复率 `100.00%` |
 | 差分测试（对 `jsonrepair` / `json-repair`） | `402` 条，未解释 0 处分歧 |
 | 骨架就绪表 | `10 个场景` |
-| 跨入口派发裁决（工作树） | `39/39`；gate false-pass/reject `0/23`、`0/16`，dispatch `0/26`、`0/13`（分母分别为应拒绝/应放行）；retry `1/1`，含 provider 非正常结束零派发与 `root_ready` 后撤销，见 [`EVAL_ADJUDICATION.json`](EVAL_ADJUDICATION.json) |
+| 跨入口派发裁决（本期增量） | `39/39`；gate false-pass/reject `0/23`、`0/16`，dispatch `0/26`、`0/13`（分母分别为应拒绝/应放行）；retry `1/1`，含 provider 非正常结束零派发与 `root_ready` 后撤销，见 [`EVAL_ADJUDICATION.json`](EVAL_ADJUDICATION.json) |
 | DSH 真实宿主（独立候选） | `71/71` 单测；`liwenjson-dsh@0.2.1` 候选在 DeepSeek Harness `0.2.2-rc.2` 上合法写入 `1` 次、拒绝 `1` 次且 denied dispatch `0`，见 [`EVAL_REAL_HARNESS.json`](../../plugin/docs/EVAL_REAL_HARNESS.json)；候选尚未发布，不替代公开 `0.2.0` 证据 |
-| 外部 MoonBit 宿主（工作树） | 固定 `moonmcp 0.2.2`；真实 stdio 握手与 JSON-only stdout 通过；`20/20` 测量调用、`5 cold` 冷启动、`10/20` 进入工具体；保留 8 阶段 raw 样本，4/4 warmup，retry 为 null `0/0`；sequential、canonicalized-object 边界与孤立宿主拒绝 body `0` 见 [`EVAL_MOONMCP.json`](EVAL_MOONMCP.json) |
+| 外部 MoonBit 宿主（本期增量） | 固定 `moonmcp 0.2.2`；真实 stdio 握手与 JSON-only stdout 通过；`20/20` 测量调用、`5 cold` 冷启动、`10/20` 进入工具体；保留 8 阶段 raw 样本，4/4 warmup，retry 为 null `0/0`；sequential、canonicalized-object 边界与孤立宿主拒绝 body `0` 见 [`EVAL_MOONMCP.json`](EVAL_MOONMCP.json) |
 
 ## 复现
 
