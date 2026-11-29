@@ -250,7 +250,10 @@ jobs:
                 --out "$RUNNER_TEMP/EVAL_VERSION_COMPARE.json"
           } >"$log" 2>&1; then
             cat "$log"
-            tail -n 5 "$log" | while IFS= read -r line; do
+            {
+              head -n 4 "$log"
+              grep -m 4 -E 'Error:|error:|ENOENT|version probe|node:' "$log" || true
+            } | while IFS= read -r line; do
               echo "::error::release comparison: $line"
             done
             exit 1
@@ -389,7 +392,9 @@ jobs:
       # checked against itself, so a platform whose asset the release does not
       # carry could ship and only fail in a user's shell.
       - name: The release manifest, the installer and the assets agree
-        run: bash code/tests/release_manifest_check.sh
+        run: |
+          bash code/tests/release_manifest_check.sh
+          bash code/tests/install_retry_check.sh
 
       - name: Public interface files are in sync
         working-directory: code

@@ -130,7 +130,7 @@ esac
 
 if [ -z "$VERSION" ] && [ "$DRY_RUN" = "0" ]; then
   need curl
-  VERSION="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" |
+  VERSION="$(curl -fsSL --retry 3 --retry-delay 1 --connect-timeout 10 --max-time 60 "https://api.github.com/repos/${REPO}/releases/latest" |
     sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
     head -n 1)"
   [ -n "$VERSION" ] || die 1 "could not determine the latest release; set LIWENJSON_VERSION"
@@ -160,12 +160,12 @@ tmp="$(mktemp -d)" || die 1 "could not create a temporary directory"
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 printf '  download : '
-curl -fsSL -o "$tmp/$asset" "${base}/${asset}" || die 1 "download failed: ${base}/${asset}"
+curl -fsSL --retry 3 --retry-delay 1 --connect-timeout 10 --max-time 120 -o "$tmp/$asset" "${base}/${asset}" || die 1 "download failed: ${base}/${asset}"
 [ -s "$tmp/$asset" ] || die 1 "downloaded $asset is empty"
 printf 'ok\n'
 
 printf '  checksums: '
-curl -fsSL -o "$tmp/SHA256SUMS" "${base}/SHA256SUMS" || die 1 "SHA256SUMS could not be downloaded"
+curl -fsSL --retry 3 --retry-delay 1 --connect-timeout 10 --max-time 120 -o "$tmp/SHA256SUMS" "${base}/SHA256SUMS" || die 1 "SHA256SUMS could not be downloaded"
 printf 'ok\n'
 
 # -- verify ----------------------------------------------------------------

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release, totalmem } from 'node:os'
@@ -30,7 +30,10 @@ function sha256(path) {
 }
 
 function version(binary) {
-  return execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim()
+  const result = spawnSync(binary, ['--version'], { encoding: 'utf8' })
+  if (result.error) throw new Error(`version probe failed for ${binary}: ${result.error.code}`)
+  if (result.status !== 0) throw new Error(`version probe failed for ${binary}: exit ${result.status}: ${result.stderr.trim()}`)
+  return result.stdout.trim()
 }
 
 function decision(result) {
