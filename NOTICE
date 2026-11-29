@@ -24,3 +24,14 @@ divergences.
 Licenses were verified on 2026-10-14 against the npm registry metadata for
 `jsonrepair` 3.15.0 and the PyPI metadata and repository LICENSE for
 `json-repair` 0.64.0.
+
+Vendored test corpora (test-only; not linked into or bundled with the product)
+
+  * `nst/JSONTestSuite` @ `1ef36fa01286573e846ac449e8683f8833c5b26a` —
+    MIT License, Copyright (c) 2016 Nicolas Seriot. The parsing fixtures are
+    vendored under `code/tests/eval/third_party/jsontestsuite/`.
+  * `json-schema-org/JSON-Schema-Test-Suite` @ `e2a68a15cd490750fd6b95e604e4054d7d978d1f` — MIT License,
+    Copyright (c) 2012 Julian Berman. Thirty supported official cases and the
+    unmodified license are vendored under
+    `code/tests/eval/third_party/json-schema-test-suite/`; ten additional local
+    cases are explicitly marked and are not attributed to the upstream suite.

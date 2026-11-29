@@ -96,12 +96,23 @@ pub fn RetryHint::of_error(
 }
 
 ///|
-/// Render the hint as a prompt fragment (FR-28). Stable across releases; the
-/// wording is part of the contract, so it is covered by a test.
+/// Render the hint as a model-facing prompt fragment (FR-28).
 ///
-/// The rendering never contains the whole input, only the window around the
-/// refused position, so a caller can put it in a retry message as is.
+/// The default carries only stable codes, the position, fixed diagnostics and a
+/// fixed correction. Raw argument context is available only through
+/// `to_diagnostic_prompt()`.
 pub fn RetryHint::to_prompt(self : RetryHint) -> String {
+  self.render_prompt(false)
+}
+
+///|
+/// Render the hint with its bounded raw context for explicit local diagnosis.
+pub fn RetryHint::to_diagnostic_prompt(self : RetryHint) -> String {
+  self.render_prompt(true)
+}
+
+///|
+fn RetryHint::render_prompt(self : RetryHint, include_context : Bool) -> String {
   let sb = StringBuilder()
   sb.write_string("LIWENJSON refused the arguments: ")
   sb.write_string(self.error_code)
@@ -121,7 +132,7 @@ pub fn RetryHint::to_prompt(self : RetryHint) -> String {
     sb.write_string("\nAmbiguity: ")
     sb.write_string(self.ambiguity.name())
   }
-  if self.context != "" {
+  if include_context && self.context != "" {
     sb.write_string("\nContext: ")
     sb.write_string(self.context)
     sb.write_string("\n")

@@ -364,6 +364,22 @@ test "TC-S-UTF8-05 invalid sequences still raise E040 from the run scanner" {
 }
 
 ///|
+test "TC-S-UTF8-07 malformed UTF-16 is refused before the strict parser" {
+  let high = lone(0xD800)
+  let low = lone(0xDC00)
+  assert_eq(is_valid_json(high), false)
+  assert_eq(is_valid_json(low), false)
+  assert_eq(is_valid_json("[\"😀\"]"), true)
+  let err = try {
+    ignore(repair(high, options=Options::for_agent()))
+    ""
+  } catch {
+    e => err_text(e)
+  }
+  assert_eq(err, "E002@0")
+}
+
+///|
 test "TC-S-UTF8-06 byte batching does not change the delta stream" {
   // Batching changes how many `parts` entries a string has, so the only thing
   // that may stay the same is the observable result: the replay of the deltas

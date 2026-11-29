@@ -496,8 +496,8 @@ fn mcp_tools() -> Json {
   let tools : Array[Json] = [
     mcp_tool(
       "liwenjson_gate",
-      "Gate: may I execute this?",
-      "The execution gate for LLM output. Call this before executing tool arguments or trusting structured output. Returns decision (safe/cosmetic_repair/lossy_repair/ambiguous/invalid), executable, exactness, ambiguity, schema satisfaction, the parsed value, and a retry hint. If `executable` is false, do not execute: send `retry.prompt` back to the model and re-emit the arguments.",
+      "Gate: do these arguments pass?",
+      "The execution gate for LLM output. Call this before executing tool arguments or trusting structured output. Returns decision, executable, exactness, ambiguity, schema satisfaction, the checked value, and a retry hint. `executable: true` means the arguments pass the current JSON and supplied declaration checks; it does not grant business authorization. Bind `value` to the actual dispatched arguments and authorize independently. If `executable` is false, do not execute; retry only when `retry.auto_retry` is true.",
       [
         ("text", mcp_text_schema()),
         ("profile", mcp_profile_schema()),
@@ -557,8 +557,8 @@ fn mcp_instructions() -> String {
   let lines : Array[String] = [
     "LIWENJSON is a local execution gate for model output. It runs on this machine over stdio and performs no network requests.",
     "", "Before executing tool arguments or trusting structured output, call `liwenjson_gate` with the raw argument text and the tool's inputSchema as `schema_json`.",
-    "- `executable: true` means the arguments are safe to execute; `value` is the parsed object.",
-    "- `executable: false` means do not execute: send `retry.prompt` back to the model and use the re-emitted arguments.",
+    "- `executable: true` means the arguments pass the current JSON and supplied declaration checks; `value` is the checked object, not a business authorization.",
+    "- Bind `value` to the actual dispatched arguments and obtain host authorization. On `executable: false`, do not dispatch; retry only when `retry.auto_retry` is true.",
     "", "`liwenjson_repair` returns repaired text, `liwenjson_validate` reports legality without repairing, and `liwenjson_readiness` reports when streaming fields become final.",
   ]
   let sb = StringBuilder()

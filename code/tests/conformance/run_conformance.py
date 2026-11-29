@@ -244,8 +244,13 @@ def run_mcp(binary: str) -> list[str]:
             failures.append("initialize did not report serverInfo.name=liwenjson")
         if not result.get("serverInfo", {}).get("title"):
             failures.append("initialize did not report serverInfo.title")
-        if "liwenjson_gate" not in result.get("instructions", ""):
+        instructions = result.get("instructions", "")
+        if "liwenjson_gate" not in instructions:
             failures.append("initialize did not tell the model to use liwenjson_gate")
+        if "safe to execute" in instructions.lower():
+            failures.append("initialize still equates executable with authorization")
+        if "business authorization" not in instructions or "auto_retry" not in instructions:
+            failures.append("initialize omits host authorization or retry limits")
 
         # A notification must produce no response: the next line must be the
         # ping's answer, not an empty notification answer. A request without an
@@ -276,6 +281,12 @@ def run_mcp(binary: str) -> list[str]:
                 failures.append(f"{tool.get('name')}: missing readOnlyHint annotation")
             if tool.get("outputSchema", {}).get("type") != "object":
                 failures.append(f"{tool.get('name')}: missing object outputSchema")
+            if tool.get("name") == "liwenjson_gate":
+                description = tool.get("description", "")
+                if "safe to execute" in description.lower():
+                    failures.append("liwenjson_gate still equates executable with authorization")
+                if "business authorization" not in description or "auto_retry" not in description:
+                    failures.append("liwenjson_gate omits host authorization or retry limits")
 
         # The gate is safe by default: the execution profile refuses the
         # truncated argument even though no profile was passed.

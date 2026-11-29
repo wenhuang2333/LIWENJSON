@@ -436,8 +436,9 @@ fn rule_advice(code : RepairCode) -> String {
 /// Feedback ready to be sent back to the model that produced the input
 /// (FR-28, FR-33).
 ///
-/// A refusal carries a `RetryHint`, which names the position and quotes the
-/// window. A plan that was *accepted* but is not executable — a lossy repair
+/// A refusal carries a `RetryHint`, which names the position and fixed reason.
+/// Raw context is available only through `RetryHint::to_diagnostic_prompt()`.
+/// A plan that was *accepted* but is not executable — a lossy repair under
 /// under `permissive()` — has no hint, because nothing was refused; the prompt
 /// is then derived from the rules that fired, which is the same instruction a
 /// refusal would have produced. A plan that was accepted and is executable
@@ -451,6 +452,10 @@ pub fn RepairPlan::prompt(self : RepairPlan) -> String {
       } else {
         let sb = StringBuilder()
         sb.write_string("LIWENJSON refused the output (")
+        if self.error_code != "" {
+          sb.write_string(self.error_code)
+          sb.write_string(" ")
+        }
         sb.write_string(self.decision.name())
         if self.error_message != "" {
           sb.write_string(": ")
@@ -461,9 +466,15 @@ pub fn RepairPlan::prompt(self : RepairPlan) -> String {
           sb.write_string("\n")
           sb.write_string(line)
         }
-        sb.write_string(
-          "\nRe-emit the arguments as valid JSON with exactly one reading.",
-        )
+        if self.refusal_kind is SchemaOrIntent {
+          sb.write_string(
+            "\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it.",
+          )
+        } else {
+          sb.write_string(
+            "\nRe-emit the arguments as valid JSON with exactly one reading.",
+          )
+        }
         sb.to_string()
       }
   }

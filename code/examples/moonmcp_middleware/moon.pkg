@@ -1,0 +1,15 @@
+import {
+  "zhanshishan/liwenjson",
+  "moonbitstack/moonmcp" @mcp,
+  "moonbitstack/moonmcp/layers",
+  "moonbitstack/moonmcp/exceptions",
+  "moonbitlang/core/env",
+}
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

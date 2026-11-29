@@ -1,0 +1,69 @@
+{
+  "sideEffects": 0,
+  "scenes": [
+    {
+      "id": "normal-allow",
+      "title": "Normal call: valid JSON and schema, host authorized",
+      "tool": "query_demo",
+      "gate": "verified",
+      "refusal": null,
+      "autoRetry": null,
+      "hostAuthorized": true,
+      "provider": {
+        "initialEnd": "complete",
+        "finalEnd": "complete"
+      },
+      "firstAttemptToolBodies": 1,
+      "retries": 0,
+      "totalToolBodies": 1
+    },
+    {
+      "id": "syntax-retry",
+      "title": "Truncated call: zero bodies, one syntax retry, then one body",
+      "tool": "query_demo",
+      "gate": "denied",
+      "refusal": "syntax",
+      "autoRetry": true,
+      "hostAuthorized": true,
+      "provider": {
+        "initialEnd": "max_tokens",
+        "finalEnd": "complete"
+      },
+      "firstAttemptToolBodies": 0,
+      "retries": 1,
+      "totalToolBodies": 1
+    },
+    {
+      "id": "schema-conflict",
+      "title": "Schema conflict: zero bodies and zero automatic retries",
+      "tool": "query_demo",
+      "gate": "denied",
+      "refusal": "schema_or_intent",
+      "autoRetry": false,
+      "hostAuthorized": true,
+      "provider": {
+        "initialEnd": "complete",
+        "finalEnd": "complete"
+      },
+      "firstAttemptToolBodies": 0,
+      "retries": 0,
+      "totalToolBodies": 0
+    },
+    {
+      "id": "host-denial",
+      "title": "Valid call, host permission denied: zero bodies",
+      "tool": "query_demo",
+      "gate": "verified",
+      "refusal": null,
+      "autoRetry": null,
+      "hostAuthorized": false,
+      "provider": {
+        "initialEnd": "complete",
+        "finalEnd": "complete"
+      },
+      "firstAttemptToolBodies": 0,
+      "retries": 0,
+      "totalToolBodies": 0
+    }
+  ]
+}

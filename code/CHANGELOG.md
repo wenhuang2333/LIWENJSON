@@ -7,9 +7,18 @@
 
 ## [Unreleased]
 
+### 执行门与评审证据
+
+- 模型可见的重试提示默认不再回显原始参数上下文；CLI 新增 `--retry-hint-context`，仅在显式本地诊断时输出有界原文。
+- Schema/意图冲突与宿主声明故障不进入自动重试；`RefusalKind` 保留 `syntax`、`schema_or_intent`、`host_declaration`、`provider`，只有语法拒绝可自动重试。
+- 新增 39 例跨 npm、native `serve`/watch 与 DSH guard 的机读裁决语料，覆盖重复键、分块、截断、无参数、大整数、并发会话、Schema 冲突、宿主授权、派发绑定、provider 终态与 `root_ready` 撤销；配套四场景零副作用演示。
+- 新增 MoonBit 宿主中间件示例，展示可信声明、最终判定、宿主授权、派发文本绑定、机器可读重试属性与真实工具体计数；明确标注 canonicalized-object 与顺序试点边界。
+- 新增官方 Release 安装验证脚本和 Windows/Ubuntu 工作流，分别记录固定 Release 标签提交与验证工作流提交；公开 `v1.5.4` 的 macOS arm64 安装物已完成版本、协议、MCP 四工具与结构化结果验证。
+- 严格 JSON 校验先拒绝非完整 UTF-16，避免孤立代理触发核心词法器 abort；`skip_prose` 回退与百万例性质测试覆盖该路径。
+
 ### 审阅
 
-- 按 MoonBit 1.0 编译器复审：官方当前稳定构建仍是 `moonc v1.0.0-rc1+3c0520448`（`moon 0.1.20261126`），`moon fix --target all` 无待应用修复；四后端测试、格式、严格检查与本地全部门通过。
+- 按 MoonBit 1.0 编译器复审：官方当前稳定构建仍是 `moonc v1.0.0-rc1+3c0520448`（`moon 0.1.20261126`），`moon fix --target all` 无待应用修复；本轮新增优化的完整门禁结果见 `docs/REVIEW.md`。
 
 ## [1.5.4] - 2026-11-27
 

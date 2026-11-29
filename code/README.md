@@ -457,8 +457,7 @@ python3 tests/eval/run_eval.py --cli ./_build/native/release/build/cmd/liwenjson
 moon run examples/agent_loop --target native --release
 ```
 
-Cross-backend results are identical: **384/384** tests pass on each of wasm-gc,
-native, JS and wasm. `.github/workflows/ci.yml` runs the same commands on every
+Cross-backend results: **386/386** shared engine tests pass on wasm-gc, native, JS and wasm; **387/387** native includes one moonmcp host integration test. `.github/workflows/ci.yml` runs the same commands on every
 push, so the numbers are re-derived rather than trusted. The commands above are
 the reproduction path; the figures they produce are in the [repository front
 page's evidence table](../README.md#质量与证据), and the components that fall short

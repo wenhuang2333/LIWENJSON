@@ -72,7 +72,7 @@ Request:
 Response:
 
 ```json
-{"id":1,"ok":true,"result":{"name":"liwenjson","engine":"1.1.0","registry":"0.8.0","protocol":1,"capabilities":["repair","analyze","validate","readiness","watch","llm"],"streams":1}}
+{"id":1,"ok":true,"result":{"name":"liwenjson","engine":"1.5.4","registry":"0.16.0","protocol":1,"capabilities":["repair","analyze","validate","readiness","watch","llm"],"streams":1}}
 ```
 
 `id` is chosen by the client, may be a number or a string, and is echoed
@@ -97,6 +97,10 @@ Failure:
 that corresponds to it, so a subprocess-based client and a protocol client
 classify failures the same way. `retry_hint`, when present, is the exact text
 `RetryHint::to_prompt()` produces; it can be sent back to the model unchanged.
+The default prompt contains stable codes, positions and fixed diagnostics, not
+raw argument context or a caret. `RetryHint::to_diagnostic_prompt()` and the
+CLI's `--retry-hint-context` are explicit local-diagnostic paths; they may
+contain sensitive original text and are not the protocol's default retry text.
 
 ## Methods
 
@@ -130,10 +134,11 @@ Each repair record has exactly the fields `repair_record_fields()` names, and
 | `information_loss` | `true` for a `warning` record |
 | `message` | the rule's own sentence |
 
-Before 1.5.2 the two serialisers had drifted: `repair`/`validate` wrote
-`code`/`threshold`/`message` and `analyze` wrote `rule`/`name`/`confidence`,
+**Historical (before 1.5.2):** the two serialisers had drifted: `repair`/`validate`
+wrote `code`/`threshold`/`message` and `analyze` wrote `rule`/`name`/`confidence`,
 so a client that read one could not read the other, and the MCP tools returned
-a record their own published `outputSchema` did not describe.
+a record their own published `outputSchema` did not describe. This is retained
+as release history, not the current v1 wire shape.
 
 A fatal condition is the error envelope, not a partial result. A lossy or
 ambiguous repair that the profile refuses is also an error (`E010`/`E011`).
@@ -206,26 +211,43 @@ Result: `syntax_permille`, `schema_permille`, `settled_permille`, `step`, and
 The streaming path. One stream at a time.
 
 ```json
-{"id":5,"method":"watch.start","params":{"schema":"{!a:string}"}}
+{"id":5,"method":"watch.start","params":{"profile":"agent","schema_json":{"type":"object","properties":{"a":{"type":"string"}},"required":["a"]}}}
 {"id":6,"method":"watch.feed","params":{"chunk":"{\"a\":\"x\"}"}}
 {"id":7,"method":"watch.finish"}
 ```
 
-`watch.start` result: `ok`, `schema` (the canonical text of the declaration).
+`watch.start` accepts the same declaration fields as `analyze`: `schema` (the
+library DSL), `schema_json` (the JSON Schema subset), and `profile`. When both
+declarations are present, `schema_json` wins. With neither, the watcher uses
+`Schema::Any`. Its result is `ok` and `schema` (the canonical text of the
+effective declaration).
+
 `watch.feed` result: `deltas[]` (`path`, `op`, `value`, `text`, `at`),
 `events[]` (`kind`, `path`, plus the event payload, `at`, `permille`), and
 `bytes` (code units fed). `watch.finish` result: `final` (the same fields as
 `repair` plus `value`), `events[]` produced by `finish`, and
 `watcher_final` (the readiness watcher's own final parse, or `null`).
 
-`watch.finish` also reports the stream's own account of what it published:
-`verdict` (the `SchemaVerdict` of the finished value), `conflict` (whether a
-duplicate key re-opened a member after it had been decided, which makes the
-earlier events provisional), and `ready_standing` (whether a published
-`root_ready` is still true). A host that stops the model on `root_ready` must
-check `ready_standing` before executing: the rest of the stream can retract the
-promise with `root_invalid`, and `conflict` marks the case where a duplicate key
-means the earlier events described a value that no longer exists.
+`watch.finish` also reports `verdict` (the `SchemaVerdict` of the finished
+value), `conflict` (whether a duplicate key re-opened a member after it had
+been decided), and `ready_standing` (whether a published `root_ready` is
+still true). A `root_ready` event is **provisional and revocable**: later
+optional members can make the final value invalid, and a duplicate can make
+earlier events describe a value that no longer exists. A host may stop
+generation on `root_ready`, but it must still call `watch.finish`.
+
+Before dispatch, the host must require all of the following:
+
+1. `watch.finish` completed without error and the final parse satisfies the
+   requested profile's exactness/ambiguity policy;
+2. the final `verdict.ok` is `true`; if the host relied on an early
+   `root_ready`, `ready_standing` must also be `true`;
+3. if `conflict` is `true`, the final input was re-adjudicated with the
+   requested duplicate-key policy — the watcher measures under `KeepLast`,
+   even when the caller requested `KeepFirst`;
+4. the host separately authorizes the action and binds the actual dispatch
+   arguments to the checked value or text (see
+   [INTEGRATIONS.md](INTEGRATIONS.md#the-dispatch-contract)).
 
 A failed `watch.feed` ends the stream: the parser is finished, so a later
 `watch.finish` answers `E030` rather than a partial account. Hosts stop on the
@@ -261,6 +283,15 @@ is not executable, and its id appears in `duplicate_ids`. The server does not
 merge them: merging would present several argument objects as one call the
 model never made.
 
+For dispatch, `end == "complete"` is mandatory. `open`, `max_tokens`,
+`interrupted`, `provider_error`, `refused`, `unknown` and `ambiguous` are not
+normal completions, even if a partial `value` happens to be readable. The
+`executable` flag already combines `Complete` with a non-lossy parse, but the
+host must still apply the trusted Schema, final policy verdict, authorization
+and dispatch binding described in INTEGRATIONS.md. `llm.*` does not accept a
+Schema and does not grant business authorization; a partial `value` is for
+rendering, not dispatch.
+
 `llm.run` is the stateless form: pass `provider` and an `events` array, and it
 returns the same object as `llm.close`.
 
@@ -291,6 +322,33 @@ usable.
 `tests/conformance/cases.jsonl` is executable documentation: each case pins a
 subset of one response, and `run_conformance.py` runs the same corpus on Linux,
 macOS and Windows. See [CONFORMANCE.md](CONFORMANCE.md).
+
+### Fixed-tag installed-release verification
+
+The candidate [`release-platform.yml`](../../.github/workflows/release-platform.yml)
+workflow accepts a fixed release tag on manual dispatch (default `v1.5.4`) and
+also runs after a GitHub Release is published. It installs that published
+artifact on `windows-latest` and `ubuntu-latest`, then invokes
+[`release_platform_check.py`](../tests/release_platform_check.py) with the
+expected version, fixed release tag/commit and verification-workflow commit. The validator checks the
+installed version, JSON-only stdout, protocol conformance, MCP tools and
+structured results, and the workflow uploads a per-platform JSON artifact.
+
+**Status (2026-11-29): candidate workflow; local macOS records only.** The workflow
+and validator are working-tree candidates, and no completed GitHub Actions
+fixed-tag run artifact is present. A local macOS arm64 record for `v1.5.4` is in
+[`EVAL_PLATFORM_MACOS.json`](EVAL_PLATFORM_MACOS.json): it passed the installed
+version, protocol/MCP conformance and JSON-only stdout checks. It records
+`evidenceType: "local-dirty-harness"`, release commit
+`cb36f74f7251a00f202fbcc9de003e2da6ac3797`, and dirty verification commit
+`8583154f5005a4bfa4a14ebddab8ff746b67a90d`. A second isolated clean `v1.5.4`
+checkout passed the same checks and is recorded in
+[`EVAL_PLATFORM_MACOS_CLEAN.json`](EVAL_PLATFORM_MACOS_CLEAN.json) with
+`evidenceType: "local-clean-harness"` and both commits equal to
+`cb36f74f7251a00f202fbcc9de003e2da6ac3797`. Neither record is a Windows or CI
+verification of the final working-tree increment. External validation still needs
+the workflow run/artifacts, exact tag, clean verification commit and expected
+version.
 
 ## Design notes
 

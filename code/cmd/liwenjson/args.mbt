@@ -34,6 +34,7 @@ struct CliOpts {
   mut max_loss : @lj.Exactness
   mut reject_ambiguous : Bool
   mut retry_hint : Bool
+  mut retry_hint_context : Bool
   mut step : Int32
   mut chunk : Int32
   mut explain : Bool
@@ -82,7 +83,8 @@ fn help_text() -> String {
     "  --max-loss LEVEL    精确度上限：exact、cosmetic 或 lossy，默认 lossy",
     "  --for-execution     执行档：等价于 --max-loss cosmetic --reject-ambiguous",
     "  --reject-ambiguous  拒绝有第二种读法的修复，报 E011（退出码 5）",
-    "  --retry-hint        拒绝时在标准错误上打印可直接回灌模型的提示",
+    "  --retry-hint        拒绝时在标准错误上打印不含原文的模型提示",
+    "  --retry-hint-context 同时打印诊断上下文（可能含敏感原文；隐含 --retry-hint）",
     "  --chunk N           分块喂入：每次喂 N 个码元（≤1048576），用来验证流式路径（默认一次喂完）",
     "  --explain           在标准错误上逐条解释修复，并打印精确度小结",
     "  --policy NAME       安全档位：permissive、interactive、execution、agent 或 strict",
@@ -279,6 +281,7 @@ fn parse_args(args : Array[String]) -> (CliOpts, String) {
     max_loss: @lj.Lossy,
     reject_ambiguous: false,
     retry_hint: false,
+    retry_hint_context: false,
     step: 0,
     chunk: 0,
     explain: false,
@@ -369,6 +372,9 @@ fn parse_args(args : Array[String]) -> (CliOpts, String) {
       o.explicit_safety = o.explicit_safety | 4
     } else if a == "--retry-hint" {
       o.retry_hint = true
+    } else if a == "--retry-hint-context" {
+      o.retry_hint = true
+      o.retry_hint_context = true
     } else if a == "--chunk" || a.has_prefix("--chunk=") {
       let value = if a == "--chunk" {
         consumed = 1

@@ -47,7 +47,7 @@ def readme_evidence() -> dict[str, str]:
     """
     text = README.read_text(encoding="utf-8")
     rows = {
-        "tests": r"每个后端 `(\d+)/\d+` 通过",
+        "tests": r"共享引擎测试 `(\d+)/\d+`",
         "wasm": r"wasm-gc 产物体积 \| `([\d.]+) KiB`",
         "truth": r"`(\d+)` 条，恢复率",
         "diff": r"`(\d+)` 条，未解释 (\d+) 处分歧",

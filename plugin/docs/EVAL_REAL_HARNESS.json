@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-11-29T13:44:27.563Z",
+  "host": "DeepSeek Harness",
+  "hostVersion": "0.2.2-rc.2",
+  "hostVersionExitCode": 0,
+  "profile": "liwenjson-gate-test",
+  "plugin": "liwenjson-dsh",
+  "pluginVersion": "0.2.1",
+  "engineVersion": "1.5.4",
+  "sourceSha256": {
+    "package.json": "ba8bb10fc951cd5e1fd3334c47d9038beef4e1b73d6f23a3888dbf9dd9dc3eff",
+    "package-lock.json": "74b8596aa557c787f3a37bfbc75458700bce55a804613e772e215283fe8293f0",
+    "index.js": "9f65857bc59738f8cc91ed1e4174eb585c1ba3eef3f6a42ca4bf31b71309d831",
+    "test/real-harness.mjs": "0f9443a0a5ab2dbd5b3e185baa1e48d2ae610e8a27daba37e8bebeceafb9fbcf",
+    "src/config.js": "ff3583c64bcc3075d1d7594bc33808bd1d1dda94d551a32920b231ef18b272de",
+    "src/redact.js": "ceb35c6407608e95bf120a043455a06d6e322a44ea4a461e043010836fc11434",
+    "src/log.js": "8aa56e28a92cf9a2c0dda0a3bd6a6db254bf4e781ea3f095fab8914b5da5061b",
+    "src/gate.js": "6a185f4d2bb921ba79db63639cc3406ece9fc0f2c012e7089745ef54ab086950",
+    "src/host.js": "ad101d8d712f083aa562479ced98c9bd8775796735bc981728d92ea7338bad7b"
+  },
+  "engineRuntimeSha256": {
+    "package.json": "9d53fbb7c011c5fae699020922a6631966174c3bfef73aa79f64d13adc052bcc",
+    "index.mjs": "fb8629117fcf9fe2b7224eedbef25cc564ba23ac6249dec2dcdde5b65ef51893",
+    "mcp.cjs": "2b9411095575158952d16b6111995d2a43570c51c33b76a2fa7fc256257c663b",
+    "vendor/liwenjson.js": "0d641b64451d992cf0e8861a99a5f27fcee04d364f1a75512a481b4f9db0609b"
+  },
+  "gateway": "http://127.0.0.1:3425/v1",
+  "allowedWriteDispatches": 1,
+  "resumedWriteDispatches": 1,
+  "deniedWriteAttempts": 1,
+  "deniedWriteDispatches": 0,
+  "deniedFileCreated": false,
+  "decisionRecords": {
+    "allow": 1,
+    "deny": 1,
+    "resume": 1
+  },
+  "assertionsPassed": true
+}

@@ -1,0 +1,882 @@
+{
+  "upstream": {
+    "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+    "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+    "dialect": "draft2020-12",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2012 Julian Berman"
+  },
+  "counts": {
+    "official": 30,
+    "local": 10,
+    "total": 40
+  },
+  "sourceFilesSha256": {
+    "validation/tests/type.json": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+    "validation/tests/enum.json": "978cebb8d71c947e777739b3e3eaa9dbe6470f0911187c1abe3c3839ea850928",
+    "validation/tests/const.json": "101260a1a2adfbe7e334ec634a49235ddf8345040ea5a715a8a99127aff3cccd",
+    "validation/tests/properties.json": "65d22eba201bf311aa8d95682d858795389eca1a109ba6972f7bd2cda3a9c563",
+    "validation/tests/required.json": "8741afa4d6ba986c0ff72f20ccffd0d1213445e88f784cfd9025ee766f426c1e",
+    "validation/tests/items.json": "c1a810f014fe0588ad66fb5787bc99f18d004b7d53f928030bf5f5ee10603308",
+    "validation/tests/additionalProperties.json": "779b60476175d8c1677088f5c160e56c4a3992c877d58d133640af68581d8ff3",
+    "validation/tests/optional/bignum.json": "1adb38b16cc2d826c1949aa9bd747b7fa59bcfa793578a8104f217830fc1b826"
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "origin": "official",
+      "description": "integer type matches integers: an integer is an integer",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/0/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "integer"
+      },
+      "data": 1,
+      "valid": true
+    },
+    {
+      "id": "O02",
+      "origin": "official",
+      "description": "integer type matches integers: a float is not an integer",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/0/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "integer"
+      },
+      "data": 1.1,
+      "valid": false
+    },
+    {
+      "id": "O03",
+      "origin": "official",
+      "description": "number type matches numbers: an integer is a number",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/2/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "number"
+      },
+      "data": 1,
+      "valid": true
+    },
+    {
+      "id": "O04",
+      "origin": "official",
+      "description": "number type matches numbers: a boolean is not a number",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/2/tests/7",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "number"
+      },
+      "data": true,
+      "valid": false
+    },
+    {
+      "id": "O05",
+      "origin": "official",
+      "description": "string type matches strings: a string is a string",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/3/tests/2",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "string"
+      },
+      "data": "foo",
+      "valid": true
+    },
+    {
+      "id": "O06",
+      "origin": "official",
+      "description": "string type matches strings: 1 is not a string",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/3/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "string"
+      },
+      "data": 1,
+      "valid": false
+    },
+    {
+      "id": "O07",
+      "origin": "official",
+      "description": "object type matches objects: an object is an object",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/4/tests/3",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "object"
+      },
+      "data": {},
+      "valid": true
+    },
+    {
+      "id": "O08",
+      "origin": "official",
+      "description": "object type matches objects: an array is not an object",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/4/tests/4",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "object"
+      },
+      "data": [],
+      "valid": false
+    },
+    {
+      "id": "O09",
+      "origin": "official",
+      "description": "array type matches arrays: an array is an array",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/5/tests/4",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "array"
+      },
+      "data": [],
+      "valid": true
+    },
+    {
+      "id": "O10",
+      "origin": "official",
+      "description": "array type matches arrays: an object is not an array",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/5/tests/3",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "array"
+      },
+      "data": {},
+      "valid": false
+    },
+    {
+      "id": "O11",
+      "origin": "official",
+      "description": "boolean type matches booleans: true is a boolean",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/6/tests/7",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "boolean"
+      },
+      "data": true,
+      "valid": true
+    },
+    {
+      "id": "O12",
+      "origin": "official",
+      "description": "boolean type matches booleans: zero is not a boolean",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/6/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "boolean"
+      },
+      "data": 0,
+      "valid": false
+    },
+    {
+      "id": "O13",
+      "origin": "official",
+      "description": "null type matches only the null object: null is null",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/7/tests/9",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "null"
+      },
+      "data": null,
+      "valid": true
+    },
+    {
+      "id": "O14",
+      "origin": "official",
+      "description": "null type matches only the null object: zero is not null",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/7/tests/2",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "null"
+      },
+      "data": 0,
+      "valid": false
+    },
+    {
+      "id": "O15",
+      "origin": "official",
+      "description": "type as array with one item: string is valid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/9/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": [
+          "string"
+        ]
+      },
+      "data": "foo",
+      "valid": true
+    },
+    {
+      "id": "O16",
+      "origin": "official",
+      "description": "integer type matches integers (6): a float with zero fractional part is an integer",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/type.json",
+        "fileSha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd",
+        "pointer": "/tests/1/tests/0",
+        "compatibility": "6"
+      },
+      "schema": {
+        "type": "integer"
+      },
+      "data": 1.0,
+      "valid": true
+    },
+    {
+      "id": "O17",
+      "origin": "official",
+      "description": "simple enum validation: one of the enum is valid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/enum.json",
+        "fileSha256": "978cebb8d71c947e777739b3e3eaa9dbe6470f0911187c1abe3c3839ea850928",
+        "pointer": "/tests/0/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
+      "data": 1,
+      "valid": true
+    },
+    {
+      "id": "O18",
+      "origin": "official",
+      "description": "simple enum validation: something else is invalid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/enum.json",
+        "fileSha256": "978cebb8d71c947e777739b3e3eaa9dbe6470f0911187c1abe3c3839ea850928",
+        "pointer": "/tests/0/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
+      "data": 4,
+      "valid": false
+    },
+    {
+      "id": "O19",
+      "origin": "official",
+      "description": "const validation: same value is valid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/const.json",
+        "fileSha256": "101260a1a2adfbe7e334ec634a49235ddf8345040ea5a715a8a99127aff3cccd",
+        "pointer": "/tests/0/tests/0",
+        "compatibility": "6"
+      },
+      "schema": {
+        "const": 2
+      },
+      "data": 2,
+      "valid": true
+    },
+    {
+      "id": "O20",
+      "origin": "official",
+      "description": "const validation: another value is invalid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/const.json",
+        "fileSha256": "101260a1a2adfbe7e334ec634a49235ddf8345040ea5a715a8a99127aff3cccd",
+        "pointer": "/tests/0/tests/1",
+        "compatibility": "6"
+      },
+      "schema": {
+        "const": 2
+      },
+      "data": 5,
+      "valid": false
+    },
+    {
+      "id": "O21",
+      "origin": "official",
+      "description": "object properties validation: both properties present and valid is valid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/properties.json",
+        "fileSha256": "65d22eba201bf311aa8d95682d858795389eca1a109ba6972f7bd2cda3a9c563",
+        "pointer": "/tests/0/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "properties": {
+          "foo": {
+            "type": "integer"
+          },
+          "bar": {
+            "type": "string"
+          }
+        }
+      },
+      "data": {
+        "foo": 1,
+        "bar": "baz"
+      },
+      "valid": true
+    },
+    {
+      "id": "O22",
+      "origin": "official",
+      "description": "object properties validation: one property invalid is invalid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/properties.json",
+        "fileSha256": "65d22eba201bf311aa8d95682d858795389eca1a109ba6972f7bd2cda3a9c563",
+        "pointer": "/tests/0/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "properties": {
+          "foo": {
+            "type": "integer"
+          },
+          "bar": {
+            "type": "string"
+          }
+        }
+      },
+      "data": {
+        "foo": 1,
+        "bar": {}
+      },
+      "valid": false
+    },
+    {
+      "id": "O23",
+      "origin": "official",
+      "description": "required validation: present required property is valid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/required.json",
+        "fileSha256": "8741afa4d6ba986c0ff72f20ccffd0d1213445e88f784cfd9025ee766f426c1e",
+        "pointer": "/tests/1/tests/0",
+        "compatibility": "4"
+      },
+      "schema": {
+        "properties": {
+          "foo": {},
+          "bar": {}
+        },
+        "required": [
+          "foo"
+        ]
+      },
+      "data": {
+        "foo": 1
+      },
+      "valid": true
+    },
+    {
+      "id": "O24",
+      "origin": "official",
+      "description": "required validation: non-present required property is invalid",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/required.json",
+        "fileSha256": "8741afa4d6ba986c0ff72f20ccffd0d1213445e88f784cfd9025ee766f426c1e",
+        "pointer": "/tests/1/tests/1",
+        "compatibility": "4"
+      },
+      "schema": {
+        "properties": {
+          "foo": {},
+          "bar": {}
+        },
+        "required": [
+          "foo"
+        ]
+      },
+      "data": {
+        "bar": 1
+      },
+      "valid": false
+    },
+    {
+      "id": "O25",
+      "origin": "official",
+      "description": "nested items: valid nested array",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/items.json",
+        "fileSha256": "c1a810f014fe0588ad66fb5787bc99f18d004b7d53f928030bf5f5ee10603308",
+        "pointer": "/tests/10/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "data": [
+        [
+          [
+            [
+              1
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ]
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "id": "O26",
+      "origin": "official",
+      "description": "nested items: nested array with invalid type",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/items.json",
+        "fileSha256": "c1a810f014fe0588ad66fb5787bc99f18d004b7d53f928030bf5f5ee10603308",
+        "pointer": "/tests/10/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "data": [
+        [
+          [
+            [
+              "1"
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ]
+        ]
+      ],
+      "valid": false
+    },
+    {
+      "id": "O27",
+      "origin": "official",
+      "description": "nested items: not deep enough",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/items.json",
+        "fileSha256": "c1a810f014fe0588ad66fb5787bc99f18d004b7d53f928030bf5f5ee10603308",
+        "pointer": "/tests/10/tests/2",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "data": [
+        [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ]
+        ]
+      ],
+      "valid": false
+    },
+    {
+      "id": "O28",
+      "origin": "official",
+      "description": "additionalProperties are allowed by default: additional properties are allowed",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/additionalProperties.json",
+        "fileSha256": "779b60476175d8c1677088f5c160e56c4a3992c877d58d133640af68581d8ff3",
+        "pointer": "/tests/4/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "properties": {
+          "foo": {},
+          "bar": {}
+        }
+      },
+      "data": {
+        "foo": 1,
+        "bar": 2,
+        "quux": true
+      },
+      "valid": true
+    },
+    {
+      "id": "O29",
+      "origin": "official",
+      "description": "integer: a bignum is an integer",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/optional/bignum.json",
+        "fileSha256": "1adb38b16cc2d826c1949aa9bd747b7fa59bcfa793578a8104f217830fc1b826",
+        "pointer": "/tests/0/tests/0",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "integer"
+      },
+      "data": 12345678910111213141516171819202122232425262728293031,
+      "valid": true
+    },
+    {
+      "id": "O30",
+      "origin": "official",
+      "description": "integer: a negative bignum is an integer",
+      "source": {
+        "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+        "commit": "e2a68a15cd490750fd6b95e604e4054d7d978d1f",
+        "file": "validation/tests/optional/bignum.json",
+        "fileSha256": "1adb38b16cc2d826c1949aa9bd747b7fa59bcfa793578a8104f217830fc1b826",
+        "pointer": "/tests/0/tests/1",
+        "compatibility": null
+      },
+      "schema": {
+        "type": "integer"
+      },
+      "data": -12345678910111213141516171819202122232425262728293031,
+      "valid": true
+    },
+    {
+      "id": "L01",
+      "origin": "local",
+      "description": "numeric-inclusive",
+      "rationale": "inclusive numeric bounds",
+      "schema": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "data": 0.5,
+      "valid": true
+    },
+    {
+      "id": "L02",
+      "origin": "local",
+      "description": "numeric-exclusive-minimum",
+      "rationale": "exclusive numeric bounds",
+      "schema": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 1
+      },
+      "data": 0,
+      "valid": false
+    },
+    {
+      "id": "L03",
+      "origin": "local",
+      "description": "numeric-exclusive-maximum",
+      "rationale": "exclusive numeric bounds",
+      "schema": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 1
+      },
+      "data": 1,
+      "valid": false
+    },
+    {
+      "id": "L04",
+      "origin": "local",
+      "description": "unicode-length",
+      "rationale": "Unicode code-point length",
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2
+      },
+      "data": "😀",
+      "valid": true
+    },
+    {
+      "id": "L05",
+      "origin": "local",
+      "description": "empty-string-length",
+      "rationale": "minimum string length",
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2
+      },
+      "data": "",
+      "valid": false
+    },
+    {
+      "id": "L06",
+      "origin": "local",
+      "description": "long-string-length",
+      "rationale": "maximum string length",
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2
+      },
+      "data": "abc",
+      "valid": false
+    },
+    {
+      "id": "L07",
+      "origin": "local",
+      "description": "anchored-character-class",
+      "rationale": "restricted anchored character-class pattern",
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-z]{2,4}$"
+      },
+      "data": "abc",
+      "valid": true
+    },
+    {
+      "id": "L08",
+      "origin": "local",
+      "description": "anchored-character-class-reject",
+      "rationale": "restricted anchored character-class pattern",
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-z]{2,4}$"
+      },
+      "data": "ab1",
+      "valid": false
+    },
+    {
+      "id": "L09",
+      "origin": "local",
+      "description": "closed-object",
+      "rationale": "closed object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "data": {
+        "a": "x"
+      },
+      "valid": true
+    },
+    {
+      "id": "L10",
+      "origin": "local",
+      "description": "closed-object-extra",
+      "rationale": "closed object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "data": {
+        "a": "x",
+        "b": 1
+      },
+      "valid": false
+    }
+  ],
+  "subsetSha256": "b57ee15ad31490dcae670b83f3dc7745ce7fab22309bc440ab3d5c2a04e96d9d"
+}

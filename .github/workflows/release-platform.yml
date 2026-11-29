@@ -1,0 +1,83 @@
+name: Release platform verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to install and verify
+        required: true
+        default: v1.5.4
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-platform-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    name: Installed release on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the published release
+        shell: bash
+        env:
+          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            export LIWENJSON_DIR="$(cygpath -u "$RUNNER_TEMP")/liwenjson-release"
+          else
+            export LIWENJSON_DIR="$RUNNER_TEMP/liwenjson-release"
+          fi
+          sh code/install.sh
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cli="$LIWENJSON_DIR/liwenjson.exe"
+            cli_py="$(cygpath -w "$cli")"
+          else
+            cli="$LIWENJSON_DIR/liwenjson"
+            cli_py="$cli"
+          fi
+          printf 'CLI=%s\n' "$cli_py" >> "$GITHUB_ENV"
+
+      - name: Install the protocol validator
+        shell: bash
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.26.0" "setuptools==80.9.0"
+
+      - name: Verify version, stdout protocol, MCP tools and structured results
+        shell: bash
+        env:
+          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          python code/tests/release_platform_check.py \
+            --cli "$CLI" \
+            --expected-version "${LIWENJSON_VERSION#v}" \
+            --tag "$LIWENJSON_VERSION" \
+            --release-commit "$(git rev-parse "${LIWENJSON_VERSION}^{commit}")" \
+            --verification-commit "$GITHUB_SHA" \
+            --out "$RUNNER_TEMP/platform-check.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-platform-${{ matrix.os }}
+          path: ${{ runner.temp }}/platform-check.json
+          if-no-files-found: warn

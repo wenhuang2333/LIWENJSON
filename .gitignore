@@ -28,6 +28,11 @@ moon.lock
 #                                 研究者都需要它，缺了等于「不接收报告」
 #   code/CONTRIBUTING.md          贡献者入口；mooncakes 与 GitHub 都会指向它
 #   code/docs/SPEC.md             兼容性契约，接入方需要它
+#   code/docs/REVIEW.md           赛事评审导航与公开/工作树证据边界
+#   code/docs/REPRODUCE.md        赛事复现入口；README、REVIEW 与 AI_USAGE 链接它
+#   code/docs/ADJUDICATION.md     机读裁决语料与无副作用演示的贡献规范
+#   code/docs/AI_USAGE.md         AI 协作范围、人工判断点与证据边界
+#   plugin/docs/*.md              plugin/package.json 的 docs 随包文件；公开源码必须与包清单一致
 #   code/docs/NOTREE.md           无树模式的设计与实测目标；README 的「已知限制」
 #                                 直接链接它，所以它必须与 README 一起发布
 #   LICENSE / NOTICE              许可证正文；根目录缺失时 GitHub 侧栏显示
@@ -55,6 +60,10 @@ moon.lock
 !code/SECURITY.md
 !code/CONTRIBUTING.md
 !code/docs/SPEC.md
+!code/docs/REVIEW.md
+!code/docs/REPRODUCE.md
+!code/docs/ADJUDICATION.md
+!code/docs/AI_USAGE.md
 !code/docs/NOTREE.md
 !code/docs/MCP.md
 !code/docs/ACCEPTANCE.md
@@ -72,6 +81,7 @@ moon.lock
 !code/docs/DIVERGENCES.md
 !code/tests/eval/third_party/**
 !code/tests/media/README.md
+!plugin/docs/*.md
 !LICENSE
 !NOTICE
 !.github/ISSUE_TEMPLATE/*.md
@@ -81,9 +91,10 @@ moon.lock
 # 差分报告的本地副本（提交版是 docs/DIVERGENCES.md）
 code/tests/diff/report.md
 
-# 本地文档与截图目录（工作区约定：marks/ 只在本地保留）。`*.md` 已被上面的
-# 白名单挡掉，但截图不是 .md，漏一条就会把本地素材带进仓库。
+# 本地文档与截图目录（工作区约定：marks/ 与 Doc/ 只在本地保留）。`*.md` 已被上面的
+# 白名单挡掉，但截图和 DOCX 不是 .md，漏一条就会把本地素材带进仓库。
 marks/
+Doc/
 
 # 覆盖率产物
 *.coverage
@@ -91,6 +102,16 @@ moonbit_coverage_*
 
 # 临时脚本目录（工作区约定：一次性脚本放 test/）
 test/
+# plugin/test/ 是随公开源码复现的正式插件测试，不是根目录临时脚本。
+!plugin/test/
+!plugin/test/**
+
+# 源码审阅镜像（由 test/sync_coding.py 生成，只本地保留）
+Coding/
+
+# 本地代理工作树与工具状态，不属于发布源码
+.claude/
+.qoder/
 
 # Node
 node_modules/

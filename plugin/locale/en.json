@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LIWENJSON execution gate",
+    "description": "Judges every call through the shared tool pipeline before the tool body runs. A call whose arguments have more than one reading, or whose repair would invent or drop information, is refused with a sentence the model can act on. Off by one switch.",
+    "detail": "docs/DETAIL.md"
+  }
+}

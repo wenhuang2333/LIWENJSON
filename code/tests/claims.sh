@@ -24,6 +24,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CODE="$ROOT/code"
 ACC="$CODE/docs/ACCEPTANCE.md"
+REVIEW="$CODE/docs/REVIEW.md"
+REPRO="$CODE/docs/REPRODUCE.md"
+PRODUCT="$CODE/docs/PRODUCT.md"
+ADJ="$CODE/docs/ADJUDICATION.md"
+AI="$CODE/docs/AI_USAGE.md"
+ENGINE_VERSION="$(sed -n 's/^pub const VERSION : String = "\([^"]*\)".*/\1/p' "$CODE/version.mbt")"
+REGISTRY_VERSION="$(sed -n 's/^pub const REGISTRY_VERSION : String = "\([^"]*\)".*/\1/p' "$CODE/version.mbt")"
+[ -n "$ENGINE_VERSION" ] || { echo "could not derive ENGINE_VERSION from code/version.mbt" >&2; exit 1; }
+[ -n "$REGISTRY_VERSION" ] || { echo "could not derive REGISTRY_VERSION from code/version.mbt" >&2; exit 1; }
 export PATH="$HOME/.moon/bin:$PATH"
 
 FAIL=0
@@ -75,6 +84,7 @@ derive() {
 # two cases are separated explicitly instead of letting absence read as drift.
 require_in() {
  local needle="$1"; shift
+ [ -n "$needle" ] || { fail "require_in received an empty literal"; return 0; }
  local found=0 present=0 f
  for f in "$@"; do
  [ -f "$f" ] || continue
@@ -103,6 +113,11 @@ require_in() {
 # failure too -- deleting the row is not a way to stop being checked.
 require_line() {
   local file="$1" anchor="$2"; shift 2
+  [ -n "$anchor" ] || { fail "require_line received an empty anchor for $file"; return 0; }
+  local v
+  for v in "$@"; do
+    [ -n "$v" ] || { fail "require_line received an empty value for $file"; return 0; }
+  done
   if [ ! -f "$file" ]; then
   SKIPPED=$((SKIPPED + 1))
   printf 'skip %-28s %s is not in this checkout\n' "'$anchor'" "$file"
@@ -126,6 +141,7 @@ require_line() {
 # Fails when a document still mentions a number that is no longer true.
 require_absent_in() {
  local needle="$1"; shift
+ [ -n "$needle" ] || { fail "require_absent_in received an empty literal"; return 0; }
  local f
  for f in "$@"; do
  [ -f "$f" ] || continue
@@ -136,6 +152,16 @@ require_absent_in() {
 }
 
 cd "$CODE" || exit 1
+
+require_line "$REVIEW" "**Tag:**" "\`v$ENGINE_VERSION\`"
+require_line "$REVIEW" "LIWENJSON_VERSION=v$ENGINE_VERSION" "SHA256SUMS"
+require_line "$REVIEW" "Engineering depth and implementation strength" "\`v$ENGINE_VERSION\`" "ACCEPTANCE.md" "real-harness.mjs" "moonmcp_middleware/main.mbt"
+require_line "$REVIEW" "Technical contribution and problem solving" "A06–A11" "A16–A17" "A38" "SR-40/SR-41"
+require_line "$REVIEW" "Ecosystem increment" "Mooncakes" "$REGISTRY_VERSION" "EVAL_INDEPENDENT.md" "EVAL_SCHEMA_SUITE.json" "EVAL_ADJUDICATION.json" "moonmcp_middleware/main.mbt"
+require_line "$REVIEW" "Development and verification" "main CI" "REPRODUCE.md" "AI_USAGE.md" "EVAL_ADJUDICATION.json" "EVAL_SCHEMA_SUITE.json"
+require_line "$REVIEW" "macOS arm64" "EVAL_PLATFORM_MACOS_CLEAN.json"
+require_line "$REVIEW" "Windows x86_64" "release-platform.yml" "pending"
+require_line "$REVIEW" "Intel macOS" "Not claimed"
 
 # --- test counts per backend -------------------------------------------------
 # The count comes from the test runner's own last line, so it cannot drift
@@ -151,15 +177,23 @@ for t in wasm wasm-gc js native; do
  n="$(total_tests "$t")"
  [ -n "$n" ] || { fail "could not read the test count for $t"; continue; }
  derive "tests_$t" "$n" "moon test --target $t"
- # The denominator is the suite size itself, read from the runner rather than
- # written here: the documents quote "<n>/<n> per backend", and a hard-coded
- # denominator would go stale the moment a test is added. Each document is
- # checked on its own line: a single any-of search here used to let one stale
- # document pass because another one was up to date.
- require_line "$ROOT/README.md" "四个后端" "$n/$n"
- require_line "$ACC" "四个后端" "$n/$n"
- require_line "$CODE/README.md" "Cross-backend results are identical" "**$n/$n** tests pass"
- require_line "$CODE/README.zh.md" "| 后端 |" "各 $n/$n 通过"
+ # All engine tests run on every backend. The native suite additionally runs
+ # the sequential moonmcp host integration test, so its total is one higher.
+ if [ "$t" = native ]; then
+  require_line "$ROOT/README.md" "四个后端" "$n/$n" "native"
+  require_line "$ACC" "四个后端" "$n/$n" "native"
+  require_line "$CODE/README.md" "Cross-backend results" "**$n/$n**" "native" "host integration"
+  require_line "$CODE/README.zh.md" "| 后端 |" "$n/$n" "native"
+  require_line "$REVIEW" "Four backends" "$n/$n" "native"
+  require_line "$REPRO" "期望：" "$n 个 native" "宿主集成"
+ else
+  require_line "$ROOT/README.md" "四个后端" "$n/$n"
+  require_line "$ACC" "四个后端" "$n/$n"
+  require_line "$CODE/README.md" "Cross-backend results" "**$n/$n**" "shared"
+  require_line "$CODE/README.zh.md" "| 后端 |" "$n/$n" "共享"
+  require_line "$REVIEW" "Four backends" "$n/$n" "shared"
+  require_line "$REPRO" "期望：" "$n 个共享"
+ fi
 done
 
 # --- CLI assertions ----------------------------------------------------------
@@ -178,6 +212,8 @@ if [ -n "$CLI_N" ]; then
  derive "cli_assertions" "$CLI_N" "bash tests/cli_smoke.sh"
  require_line "$ROOT/README.md" "CLI 冒烟" "$CLI_N 项断言"
  require_line "$ACC" "CLI 冒烟" "$CLI_N 项断言"
+ require_line "$REVIEW" "CLI smoke" "$CLI_N"
+ require_line "$REPRO" "cli_smoke.sh" "$CLI_N 项断言"
 else
  fail "could not read the CLI assertion count from tests/cli_smoke.sh"
 fi
@@ -193,6 +229,133 @@ case "$replay_out" in
   ok:*) derive "mcp_client_replay" "pass" "python3 tests/mcp_client_replay.py" ;;
   *) fail "a real client's handshake did not replay: $replay_out" ;;
 esac
+
+MOONMCP_BIN="$CODE/_build/native/release/build/examples/moonmcp_middleware/moonmcp_middleware.exe"
+if [ ! -x "$MOONMCP_BIN" ]; then
+  moon build examples/moonmcp_middleware --target native --release >/dev/null 2>&1
+fi
+moonmcp_tmp="$(mktemp)"
+moonmcp_rc=0
+python3 tests/moonmcp_pilot.py "$MOONMCP_BIN" --out "$moonmcp_tmp" >/dev/null || moonmcp_rc=$?
+if [ "$moonmcp_rc" -eq 0 ]; then
+  moonmcp_values="$(python3 - "$moonmcp_tmp" docs/EVAL_MOONMCP.json <<'PY'
+import importlib.util
+import json
+import sys
+
+spec = importlib.util.spec_from_file_location("moonmcp_pilot", "tests/moonmcp_pilot.py")
+pilot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pilot)
+fresh = json.load(open(sys.argv[1]))
+doc = json.load(open(sys.argv[2]))
+pilot.validate_report(fresh)
+pilot.validate_report(doc)
+assert doc["assertionsPassed"] is True
+assert doc["host"] == "moonbitstack/moonmcp"
+assert doc["hostVersion"] == doc["versions"]["moonmcp"] == "0.2.2"
+assert doc["engineVersion"] == doc["versions"]["engine"] == pilot.engine_version()
+assert doc["baseline"]["commit"] == pilot.git_output("rev-parse", "HEAD")
+assert doc["sampleSize"] == {
+    "coldStartProcesses": 5,
+    "warmupCaseCalls": 4,
+    "perCaseIterations": 5,
+    "measuredCaseCalls": 20,
+}
+assert doc["pilotConcurrency"] == "sequential"
+assert doc["evidenceScope"] == "canonicalized-object"
+assert doc["bindingEvidence"] == "handler-recomputed-canonical-json"
+assert doc["stdioJsonOnly"] is True
+assert doc["protocolVersion"] == "2025-06-18"
+assert doc["tools"] == ["query_demo", "ping"]
+for key in ("originalTextEvidence", "providerTerminalEvidence", "duplicateKeyEvidence", "requestIdBindingEvidence"):
+    assert doc[key] is False, key
+assert doc["retrySupport"] == {"supported": False, "success": {"numerator": 0, "denominator": 0, "value": None}}
+
+names = [case["name"] for case in pilot.CASES]
+assert [case["name"] for case in doc["cases"]] == names
+assert [sample["case"] for sample in doc["raw"]] == names * pilot.ITERATIONS
+assert [sample["iteration"] for sample in doc["raw"]] == [
+    iteration for iteration in range(1, pilot.ITERATIONS + 1) for _ in names
+]
+assert [sample["process"] for sample in doc["coldStart"]["raw"]] == list(range(1, 6))
+assert [sample["case"] for sample in doc["warmup"]["raw"]] == names
+assert doc["warmup"]["bodyCountAfterWarmup"] == 2
+assert doc["aggregate"]["correct"] == doc["aggregate"]["samples"] == 20
+assert doc["coldStart"]["correct"] == doc["coldStart"]["samples"] == 5
+assert doc["warmup"]["correct"] == doc["warmup"]["samples"] == 4
+
+def expect_rate(summary, name, numerator, denominator):
+    value = summary["rates"][name]
+    assert value["numerator"] == numerator and value["denominator"] == denominator, (name, value)
+    expected = None if denominator == 0 else numerator / denominator
+    assert value["value"] == expected, (name, value)
+
+def expect_stages(summary, counts):
+    for stage in (*pilot.STAGES, "clientE2EMs"):
+        assert summary["latencyMs"][stage]["samples"] == counts.get(stage, 0), stage
+
+aggregate = doc["aggregate"]
+for name, numerator, denominator in (
+    ("correctness", 20, 20), ("error", 10, 20), ("failure", 0, 20),
+    ("gateAcceptance", 10, 15), ("authorizationAcceptance", 10, 10),
+    ("dispatch", 10, 10), ("handlerBinding", 10, 10), ("bodyExecution", 10, 10),
+    ("refusal", 10, 10), ("bindingFailure", 0, 20), ("retrySuccess", 0, 0),
+):
+    expect_rate(aggregate, name, numerator, denominator)
+expect_stages(aggregate, {
+    "extractDeclarationMs": 20, "gateMs": 15, "authMs": 10,
+    "preNextBindingMs": 10, "dispatchMs": 10, "handlerBindingMs": 10,
+    "bodyMs": 10, "postNextBindingMs": 10, "clientE2EMs": 20,
+})
+for case in doc["cases"]:
+    assert case["correct"] == case["samples"] == 5
+    expect_rate(case, "correctness", 5, 5)
+    expect_rate(case, "failure", 0, 5)
+    expected = pilot.CASE_BY_NAME[case["name"]]
+    assert case["expected"] == {"code": expected["expectedCode"], "dispatchedThisCall": expected["expectedDispatched"]}
+    indexes = case["sampleIndexes"]
+    assert sum(doc["raw"][index]["dispatchIncrement"] for index in indexes) == 5 * int(expected["expectedDispatched"])
+    counts = {stage: 5 if stage in expected["executedStages"] else 0 for stage in pilot.STAGES}
+    counts["clientE2EMs"] = 5
+    expect_stages(case, counts)
+expect_rate(doc["coldStart"], "correctness", 5, 5)
+expect_rate(doc["coldStart"], "failure", 0, 5)
+for item in doc["coldStart"]["latencyMs"].values():
+    assert item["samples"] == 5
+expect_rate(doc["warmup"], "correctness", 4, 4)
+expect_rate(doc["warmup"], "failure", 0, 4)
+expect_stages(doc["warmup"], {
+    "extractDeclarationMs": 4, "gateMs": 3, "authMs": 2,
+    "preNextBindingMs": 2, "dispatchMs": 2, "handlerBindingMs": 2,
+    "bodyMs": 2, "postNextBindingMs": 2, "clientE2EMs": 4,
+})
+
+isolated = {case["name"]: case for case in doc["isolatedCases"]}
+assert set(isolated) == {"normal_authorized", "schema_conflict", "host_denied", "no_arguments", "missing_declaration"}
+for name in ("schema_conflict", "host_denied", "missing_declaration"):
+    assert isolated[name]["bodies"] == 0 and isolated[name]["dispatchedThisCall"] is False
+for name in ("normal_authorized", "no_arguments"):
+    assert isolated[name]["bodies"] == 1 and isolated[name]["dispatchedThisCall"] is True
+
+pilot.compare_reports(doc, fresh)
+print(aggregate["correct"], aggregate["samples"], doc["coldStart"]["samples"], aggregate["rates"]["dispatch"]["numerator"], len(pilot.STAGES))
+PY
+)" || { moonmcp_values=""; moonmcp_rc=1; }
+  if [ "$moonmcp_rc" -eq 0 ]; then
+    read -r MOONMCP_P MOONMCP_N MOONMCP_COLD MOONMCP_DISPATCH MOONMCP_STAGES <<< "$moonmcp_values"
+  fi
+fi
+if [ "$moonmcp_rc" -eq 0 ] && [ "$MOONMCP_P" -eq "$MOONMCP_N" ] \
+ && [ "$MOONMCP_COLD" -ge 5 ] && [ "$MOONMCP_STAGES" -ge 8 ]; then
+  derive "moonmcp_dispatch" "$MOONMCP_P/$MOONMCP_N calls, $MOONMCP_COLD cold starts" "tests/moonmcp_pilot.py + EVAL_MOONMCP.json"
+  require_line "$REVIEW" "External moonmcp pilot" "$MOONMCP_P/$MOONMCP_N" "$MOONMCP_COLD cold" "$MOONMCP_DISPATCH/$MOONMCP_N" "sequential"
+  require_line "$ACC" "外部 MoonBit 宿主" "$MOONMCP_P/$MOONMCP_N" "$MOONMCP_COLD cold" "$MOONMCP_DISPATCH/$MOONMCP_N" "sequential"
+  require_line "$ADJ" "moonmcp" "$MOONMCP_P/$MOONMCP_N" "$MOONMCP_COLD cold" "$MOONMCP_STAGES" "raw"
+else
+  rm -f "$moonmcp_tmp"
+  fail "moonmcp dispatch evidence is stale, semantically wrong, or the stdio pilot failed"
+fi
+rm -f "$moonmcp_tmp"
 
 # The contract check runs in STRICT mode: without `jsonschema` it exits 2
 # instead of silently skipping the schema comparison, so a missing validator
@@ -228,6 +391,7 @@ fi
 for tool in liwenjson_gate liwenjson_repair liwenjson_validate liwenjson_readiness; do
  require_in "$tool" "$CODE/docs/MCP.md"
 done
+require_line "$CODE/docs/MCP.md" "serverInfo.version" "$ENGINE_VERSION"
 
 conf_out="$(python3 tests/conformance/run_conformance.py --cli "$BIN" 2>&1 | tail -3)"
 CONF_N="$(printf '%s' "$conf_out" | sed -n 's#^\([0-9]*\)/\([0-9]*\) conformance.*#\1#p' | head -1)"
@@ -235,6 +399,8 @@ if [ -n "$CONF_N" ]; then
  derive "conformance_groups" "$CONF_N" "python3 tests/conformance/run_conformance.py"
  require_line "$ROOT/README.md" "协议 / MCP 一致性" "$CONF_N 组"
  require_line "$ACC" "协议 / MCP 一致性" "$CONF_N 组"
+ require_line "$REVIEW" "Protocol / MCP" "$CONF_N/$CONF_N" "$MCP_N/$MCP_T"
+ require_line "$REPRO" "19 组用例" "$CONF_N 组用例" "$MCP_N/$MCP_T"
 else
  fail "could not read the conformance group count"
 fi
@@ -245,6 +411,9 @@ if [ -n "$NPM_N" ]; then
  derive "npm_tests" "$NPM_N" "cd code/npm && node --test"
  require_line "$ROOT/README.md" "npm 包" "$NPM_N 个 Node 测试"
  require_line "$ACC" "npm 包" "$NPM_N 个 Node 测试"
+ require_line "$REPRO" "npm 包" "$NPM_N 项"
+ require_line "$CODE/npm/README.md" "The version is the engine version" "$ENGINE_VERSION"
+ require_line "$CODE/npm/README.md" "mooncakes is" "$REGISTRY_VERSION"
 else
  fail "could not read the npm test count"
 fi
@@ -255,6 +424,9 @@ if [ -n "$PY_N" ]; then
  derive "python_tests" "$PY_N" "cd code/python && python3 -m unittest discover -s tests"
  require_line "$ROOT/README.md" "Python 包" "$PY_N 个测试"
  require_line "$ACC" "Python 包" "$PY_N 个测试"
+ require_line "$REPRO" "Python 客户端" "$PY_N 项"
+ require_line "$CODE/python/README.md" "The Python package is" "$ENGINE_VERSION"
+ require_line "$CODE/python/README.md" "because the registry accepts only" "$REGISTRY_VERSION"
 else
  fail "could not read the Python test count"
 fi
@@ -320,6 +492,9 @@ EOF
  require_line "$ACC" '`llm` 包行覆盖率' "$LLM_C/$LLM_T"
  require_line "$ROOT/README.md" "覆盖率门（有未覆盖行的文件口径）" "$GATE_C/$GATE_T"
  require_line "$ACC" "覆盖率门（有未覆盖行的文件口径）" "$GATE_C/$GATE_T"
+ require_line "$REVIEW" "Coverage" "$ROOT_C/$ROOT_T" "$LLM_C/$LLM_T" "$GATE_C/$GATE_T"
+ require_line "$REPRO" "当前 $ENGINE_VERSION 工作树由" "$ROOT_C/$ROOT_T" "$LLM_C/$LLM_T"
+ require_line "$REPRO" "门禁使用" "$GATE_C/$GATE_T"
  fi
 else
  fail "the instrumented test run failed, so no coverage number was derived"
@@ -353,6 +528,7 @@ else
  derive "wasm_gc_kib" "$WASM_KIB" "wc -c < wasm-gc artifact"
  require_line "$ROOT/README.md" "wasm-gc 产物体积" "$WASM_KIB KiB"
  require_line "$ACC" "wasm-gc 产物体积" "$WASM_KIB KiB"
+ require_line "$REPRO" "wasm-gc ≤" "$WASM_KIB KiB"
 fi
 
 BUNDLE="$ROOT/static/demo/liwenjson.js"
@@ -395,6 +571,7 @@ if [ -f "$EVAL_REPORT" ]; then
  derive "eval_recovery" "$EVAL_R" "code/docs/EVAL.md"
  require_line "$ROOT/README.md" "真值评测（协议先冻结）" "$EVAL_R%"
  require_line "$ACC" "真值评测（协议先冻结）" "$EVAL_R%"
+ require_line "$REVIEW" "Truth evaluation" "$EVAL_N" "$EVAL_R%"
  fi
 fi
 
@@ -405,13 +582,16 @@ if [ -f "$DIFF_REPORT" ]; then
  if [ -n "$D_CASES" ]; then
  derive "diff_cases" "$D_CASES" "code/docs/DIVERGENCES.md"
  # One row carries both figures, so one anchored check covers the pair.
- require_line "$ROOT/README.md" "差分测试（对" "$D_CASES" "未解释 0"
- require_line "$ACC" "差分测试（对" "$D_CASES" "未解释 0"
+ require_line "$ROOT/README.md" "差分测试（对" "$D_CASES" "未解释 $D_UNEX"
+ require_line "$ACC" "差分测试（对" "$D_CASES" "未解释 $D_UNEX"
+ require_line "$REVIEW" "Differential comparison" "$D_CASES" "$D_UNEX"
  else
  fail "could not read the differential corpus size from code/docs/DIVERGENCES.md"
  fi
- if [ -z "$D_UNEX" ]; then
+ if ! [[ "$D_UNEX" =~ ^[0-9]+$ ]]; then
  fail "could not read the unexplained-divergence count from code/docs/DIVERGENCES.md"
+ elif [ "$D_UNEX" -ne 0 ]; then
+ fail "code/docs/DIVERGENCES.md reports $D_UNEX unexplained divergences"
  fi
 fi
 
@@ -425,6 +605,473 @@ if [ -f "$RDY" ]; then
  derive "readiness_cases" "$RDY_N" "code/docs/READINESS.md"
  require_line "$ROOT/README.md" "骨架就绪表" "$RDY_N 个场景"
  require_line "$ACC" "骨架就绪表" "$RDY_N 个场景"
+ require_line "$REVIEW" "Readiness table" "$RDY_N"
+ fi
+fi
+
+# --- fixed-revision official JSON Schema subset ------------------------------
+SCHEMA_DOC="$CODE/docs/EVAL_SCHEMA_SUITE.json"
+SCHEMA_SUBSET="$CODE/tests/eval/third_party/json-schema-test-suite/subset.json"
+SCHEMA_PROVENANCE="$CODE/tests/eval/third_party/json-schema-test-suite/PROVENANCE.md"
+if [ ! -f "$SCHEMA_DOC" ] || [ ! -f "$SCHEMA_SUBSET" ] || [ ! -f "$SCHEMA_PROVENANCE" ]; then
+ fail "missing official Schema subset report or corpus"
+else
+ SCHEMA_TMP="$(mktemp "${TMPDIR:-/tmp}/claims_schema.XXXXXX")"
+ if ! python3 tests/eval/official_schema_suite.py --cli "$BIN" \
+  --out "$SCHEMA_TMP" --compare "$SCHEMA_DOC" >"$SCHEMA_TMP.log" 2>&1; then
+  fail "official Schema subset failed or drifted: $(tail -n 1 "$SCHEMA_TMP.log")"
+ fi
+ SCHEMA_VALUES="$(python3 - "$SCHEMA_TMP" "$SCHEMA_DOC" "$SCHEMA_SUBSET" "$BIN" "$ENGINE_VERSION" <<'PY'
+import copy
+import hashlib
+import importlib.util
+import json
+import sys
+fresh = json.load(open(sys.argv[1]))
+doc = json.load(open(sys.argv[2]))
+subset = json.load(open(sys.argv[3]))
+spec = importlib.util.spec_from_file_location("official_schema_suite", "tests/eval/official_schema_suite.py")
+schema_suite = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(schema_suite)
+schema_suite.validate_subset(subset)
+fresh_stable = copy.deepcopy(fresh)
+doc_stable = copy.deepcopy(doc)
+for value in (fresh_stable, doc_stable):
+    value.pop("generatedAt", None)
+    value["cli"].pop("sha256", None)
+assert fresh_stable == doc_stable
+assert doc["cli"]["version"] == fresh["cli"]["version"] == f"liwenjson {sys.argv[5]}"
+assert doc["cli"]["sha256"] == hashlib.sha256(open(sys.argv[4], "rb").read()).hexdigest()
+assert subset["counts"] == {"official": 30, "local": 10, "total": 40}
+assert len(subset["cases"]) == 40
+assert sum(c["origin"] == "official" for c in subset["cases"]) == 30
+assert sum(c["origin"] == "local" for c in subset["cases"]) == 10
+assert subset["upstream"]["commit"] == "e2a68a15cd490750fd6b95e604e4054d7d978d1f"
+assert subset["upstream"]["license"] == "MIT"
+assert doc["subsetSha256"] == subset["subsetSha256"]
+m = doc["metrics"]
+assert m["passed"] == m["total"] == 40
+assert m["falsePass"] == 0 and m["shouldReject"] == 19
+assert m["falseReject"] == 0 and m["shouldAllow"] == 21
+assert m["declarationErrors"] == 0 and m["transportErrors"] == 0
+assert len(doc["results"]) == 40 and all(r["passed"] for r in doc["results"])
+assert [r["id"] for r in doc["results"]] == [c["id"] for c in subset["cases"]]
+assert [r["origin"] for r in doc["results"]] == [c["origin"] for c in subset["cases"]]
+print(m["passed"], m["total"], m["falsePass"], m["shouldReject"], m["falseReject"], m["shouldAllow"], m["declarationErrors"])
+PY
+)" || SCHEMA_VALUES=""
+ read -r SCHEMA_P SCHEMA_N SCHEMA_FP SCHEMA_RD SCHEMA_FR SCHEMA_AD SCHEMA_DE <<< "$SCHEMA_VALUES"
+ if [ -n "$SCHEMA_P" ] && [ "$SCHEMA_P" -eq "$SCHEMA_N" ] \
+  && [ "$SCHEMA_FP" -eq 0 ] && [ "$SCHEMA_FR" -eq 0 ] && [ "$SCHEMA_DE" -eq 0 ]; then
+  derive "official_schema_subset" "$SCHEMA_P/$SCHEMA_N" "tests/eval/official_schema_suite.py"
+  require_line "$REVIEW" "Official Schema subset" "$SCHEMA_P/$SCHEMA_N" "0/$SCHEMA_RD" "0/$SCHEMA_AD" "declaration errors \`$SCHEMA_DE\`"
+  require_line "$CODE/docs/SPEC.md" "固定语料为" "$SCHEMA_P/$SCHEMA_N"
+  require_line "$CODE/docs/TRACEABILITY.md" "SR-47" "$SCHEMA_P/$SCHEMA_N" "0/$SCHEMA_RD" "0/$SCHEMA_AD"
+  require_line "$ROOT/NOTICE" "json-schema-org/JSON-Schema-Test-Suite" "MIT License"
+  require_line "$SCHEMA_PROVENANCE" "Commit:" "e2a68a15cd490750fd6b95e604e4054d7d978d1f"
+  require_line "$SCHEMA_PROVENANCE" "License: MIT" "Julian Berman"
+  require_line "$SCHEMA_PROVENANCE" "\`subset.json\` contains" "30 official"
+  require_line "$SCHEMA_PROVENANCE" "upstream revision and 10 local" "10 local"
+  require_line "$SCHEMA_PROVENANCE" "origin: local" "not presented" "official-suite coverage"
+ else
+  fail "official Schema subset evidence is incomplete"
+ fi
+ rm -f "$SCHEMA_TMP" "$SCHEMA_TMP.log"
+fi
+
+# --- cross-entry adjudication and side-effect-free demo ---------------------
+ADJ_DOC="$CODE/docs/EVAL_ADJUDICATION.json"
+if [ ! -f "$ADJ_DOC" ]; then
+ fail "missing code/docs/EVAL_ADJUDICATION.json"
+else
+ ADJ_TMP="$(mktemp -d "${TMPDIR:-/tmp}/claims_adjudication.XXXXXX")"
+ if ! node tests/adjudication/run.mjs --out "$ADJ_TMP/fresh.json" >"$ADJ_TMP/run.log" 2>&1; then
+  fail "cross-entry adjudication did not pass: $(tail -n 1 "$ADJ_TMP/run.log")"
+ fi
+ ADJ_VALUES="$(node -e '
+  const assert = require("node:assert/strict");
+  const crypto = require("node:crypto");
+  const fs = require("node:fs");
+  const [freshPath, docPath, corpusPath, npmPath] = process.argv.slice(1);
+  const fresh = JSON.parse(fs.readFileSync(freshPath, "utf8"));
+  const doc = JSON.parse(fs.readFileSync(docPath, "utf8"));
+  const cases = fs.readFileSync(corpusPath, "utf8").split("\n")
+    .filter((line) => line.trim()).map(JSON.parse);
+  const s = fresh.summary || {}, m = fresh.methodology || {}, b = fresh.baseline || {};
+  const timingKeys = new Set(["durationMs", "harnessSetupMs", "retryGateMs", "attemptMs", "recordMs", "bindMs", "guardMs", "decisionReadMs", "decisionMs", "authorizationMs", "dispatchMs"]);
+  const stableRecord = (value) => {
+    if (Array.isArray(value)) return value.map(stableRecord);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value)
+        .filter(([key]) => !timingKeys.has(key))
+        .map(([key, item]) => [key, stableRecord(item)]));
+    }
+    return value;
+  };
+  const n = cases.length;
+  assert.equal(fresh.schemaVersion, 1);
+  assert.ok(n >= 24 && n <= 40);
+  assert.equal(s.sampleSize, n);
+  assert.ok(Array.isArray(fresh.records) && fresh.records.length === n);
+  assert.equal(new Set(cases.map((c) => c.id)).size, n);
+  assert.deepEqual(fresh.records.map((r) => r.id), cases.map((c) => c.id));
+  for (const c of cases) {
+    assert.ok(c.id && c.category && c.tool && typeof c.arguments === "string");
+    assert.equal(c.profile, "agent");
+    assert.ok(["complete", "max_tokens", "interrupted", "provider_error", "refused", "unknown", "ambiguous"].includes(c.provider?.end));
+    if (c.retryProvider) assert.ok(["complete", "max_tokens", "interrupted", "provider_error", "refused", "unknown", "ambiguous"].includes(c.retryProvider.end));
+    assert.ok(c.expect && typeof c.expect.executable === "boolean");
+    assert.ok(Number.isInteger(c.expect.dispatches) && c.expect.dispatches >= 0);
+    assert.ok(Number.isInteger(c.expect.retries) && c.expect.retries >= 0);
+    if (c.expect.executable === false) {
+      assert.ok(c.expect.refusal || c.expect.error, c.id);
+      assert.equal(typeof c.expect.autoRetry, "boolean", c.id);
+    }
+    if (c.chunks) {
+      assert.equal(c.chunks.join(""), c.arguments);
+      assert.ok(c.expect.streamError || typeof c.expect.streamReadyStanding === "boolean", c.id);
+    }
+  }
+  for (const r of fresh.records) {
+    assert.equal(r.pass, true, r.id);
+    assert.equal(r.dsh.toolBodyCountAfter - r.dsh.toolBodyCountBefore, r.dsh.dispatches, r.id);
+    assert.equal(r.dsh.engineBound, true, r.id);
+    assert.equal(r.dsh.engineVersion, b.engineVersion, r.id);
+    assert.equal(r.checks.engineBinding, true, r.id);
+  }
+  assert.equal(s.providerTerminalCases, n);
+  assert.ok(s.nonCompleteFinalProviders > 0);
+  assert.equal(s.nonCompleteFinalProviderDispatches, 0);
+  assert.ok(s.rootReadyRevocations > 0);
+  assert.equal(fresh.sessionIsolation.passed, true);
+  assert.equal(fresh.sessionIsolation.interleaved, true);
+  assert.equal(fresh.sessionIsolation.overlapped, true);
+  assert.equal(fresh.sessionIsolation.overlap.phase, "host-authorization");
+  assert.equal(fresh.sessionIsolation.overlap.barrierArrivals, 2);
+  assert.equal(fresh.sessionIsolation.overlap.guardExecution, "synchronous-single-thread");
+  assert.equal(fresh.sessionIsolation.overlap.threadSafetyClaim, false);
+  assert.ok(fresh.sessionIsolation.cases >= 2);
+  assert.equal(fresh.sessionIsolation.callIds.length, 1);
+  assert.equal(fresh.sessionIsolation.originalTextMatched, true);
+  const isolationRecords = fresh.records.filter((record) => record.checks.sessionIsolation === true);
+  assert.deepEqual(fresh.sessionIsolation.dispatches, isolationRecords.map((record) => record.expected.dispatches));
+  assert.match(m.dispatch, /provider\.end is complete/);
+  const byId = new Map(fresh.records.map((r) => [r.id, r]));
+  assert.equal(byId.get("A31").checks.sessionIsolation, true);
+  assert.equal(byId.get("A32").checks.sessionIsolation, true);
+  for (const id of ["A31", "A32"]) {
+    assert.equal(byId.get(id).dsh.overlap.barrierReleased, true);
+    assert.equal(byId.get(id).dsh.overlap.barrierArrivals, 2);
+    assert.equal(byId.get(id).dsh.overlap.phase, "host-authorization");
+  }
+  const a37 = byId.get("A37");
+  assert.ok(a37 && a37.npm.executable === true && a37.dsh.initialOutcome === "verified");
+  assert.equal(a37.dsh.provider.finalEnd, "max_tokens");
+  assert.equal(a37.dsh.dispatches, 0);
+  const a39 = byId.get("A39");
+  assert.ok(a39 && a39.npm.executable === true && a39.dsh.initialOutcome === "verified");
+  assert.equal(a39.dsh.provider.finalEnd, "refused");
+  assert.equal(a39.dsh.dispatches, 0);
+  const a38 = byId.get("A38");
+  assert.ok(a38 && a38.serve.stream.readyStanding === false && a38.serve.stream.verdictOk === false);
+  assert.deepEqual(a38.serve.stream.events.map((event) => event.kind), ["field_ready", "root_ready", "root_invalid"]);
+  assert.deepEqual(a38.serve.stream.verdict.mismatched, [{ path: "limit", expected: "integer", got: "string" }]);
+  assert.equal(a38.checks.stream, true);
+  assert.equal(a38.dsh.dispatches, 0);
+  const metrics = [
+    ["gate", (c) => c.expect.executable,
+      (r) => !r.npm.error && r.npm.executable === true,
+      (r) => r.npm.error || r.npm.executable !== true],
+    ["serveGate", (c) => c.expect.serveExecutable ?? c.expect.executable,
+      (r) => !r.serve.error && r.serve.executable === true,
+      (r) => r.serve.error || r.serve.executable !== true],
+    ["dispatch", (c) => c.expect.dispatches > 0,
+      (r) => r.dsh.dispatches > 0,
+      (r) => r.dsh.dispatches === 0],
+  ];
+  for (const [name, allowed, falsePass, falseReject] of metrics) {
+    const allows = cases.filter((c) => allowed(c)).length;
+    const refusals = n - allows;
+    const fp = fresh.records.filter((r, i) => !allowed(cases[i]) && falsePass(r)).length;
+    const fr = fresh.records.filter((r, i) => allowed(cases[i]) && falseReject(r)).length;
+    assert.ok(allows > 0 && refusals > 0, name);
+    assert.equal(s[`${name}FalsePasses`], fp, name);
+    assert.equal(s[`${name}FalseRejects`], fr, name);
+    assert.equal(s[`${name}FalsePassDenominator`], refusals, name);
+    assert.equal(s[`${name}FalseRejectDenominator`], allows, name);
+    assert.equal(s[`${name}FalsePassRate`], fp / refusals, name);
+    assert.equal(s[`${name}FalseRejectRate`], fr / allows, name);
+    assert.equal(fp, 0, name);
+    assert.equal(fr, 0, name);
+  }
+  assert.equal(s.passed, n);
+  assert.equal(s.failed, 0);
+  assert.equal(s.gateDenominator, n);
+  assert.equal(s.serveGateDenominator, n);
+  assert.equal(s.dispatchDenominator, n);
+  const retried = fresh.records.filter((r) => r.dsh.retries > 0);
+  assert.ok(s.retryAttempts > 0);
+  assert.equal(s.retryAttempts, retried.reduce((sum, r) => sum + r.dsh.retries, 0));
+  assert.equal(s.retrySuccesses, retried.filter((r) => r.dsh.dispatches > 0).length);
+  assert.equal(s.retrySuccesses, s.retryAttempts);
+  assert.equal(s.crossEntryDifferences, cases.filter((c) => c.expect.crossEntry === false).length);
+  assert.equal(s.crossEntryDifferences, s.expectedCrossEntryDifferences);
+  assert.ok(s.coldStartSamples >= 5 && Number.isFinite(s.coldStartMs) && s.coldStartMs >= 0);
+  assert.equal(s.coldStartSamplesMs.length, s.coldStartSamples);
+  assert.equal(s.coldStartMs, Math.min(...s.coldStartSamplesMs));
+  assert.ok(Number.isInteger(m.timingIterations) && m.timingIterations >= 5);
+  assert.ok(Number.isInteger(m.concurrency) && m.concurrency >= 1);
+  assert.ok(Array.isArray(m.entries) && m.entries.length >= 2);
+  for (const value of Object.values(s.latency || {})) {
+    assert.equal(value.samples, n * (m.timingIterations + 1));
+    assert.equal(value.rawMs.length, value.samples);
+    for (const key of ["minMs", "medianMs", "p95Ms", "maxMs"]) {
+      assert.ok(Number.isFinite(value[key]) && value[key] >= 0, key);
+    }
+    assert.ok(value.rawMs.every((v) => Number.isFinite(v) && v >= 0));
+    assert.ok(value.minMs <= value.medianMs && value.medianMs <= value.p95Ms && value.p95Ms <= value.maxMs);
+  }
+  assert.equal(Object.keys(s.latency || {}).length, 3);
+  const stageNames = ["attemptMs", "recordMs", "bindMs", "guardMs", "decisionReadMs", "decisionMs", "authorizationMs", "dispatchMs", "retryGateMs"];
+  assert.deepEqual(Object.keys(s.dshStages || {}).sort(), [...stageNames].sort());
+  const totalAttempts = n * (m.timingIterations + 1);
+  const expectedDispatches = cases.reduce((sum, c) => sum + c.expect.dispatches, 0) * (m.timingIterations + 1);
+  const totalDshAttempts = totalAttempts + s.retryAttempts * (m.timingIterations + 1);
+  const missingRecordAttempts = cases.filter((c) => c.category.startsWith("concurrency-session-")).length;
+  for (const name of stageNames) {
+    const value = s.dshStages[name];
+    const expected = name === "recordMs" ? totalDshAttempts - missingRecordAttempts
+      : name === "dispatchMs" ? expectedDispatches
+      : name === "retryGateMs" ? s.retryAttempts * (m.timingIterations + 1)
+      : totalDshAttempts;
+    assert.equal(value.samples, expected, name);
+    assert.equal(value.rawMs.length, expected, name);
+    assert.ok(value.rawMs.every((v) => Number.isFinite(v) && v >= 0), name);
+    assert.equal(value.minMs, Math.min(...value.rawMs), name);
+    assert.equal(value.maxMs, Math.max(...value.rawMs), name);
+  }
+  assert.equal(s.dshStages.dispatchMs.samples, expectedDispatches);
+  for (const r of fresh.records) {
+    assert.equal(r.dsh.attempts.length, r.dsh.retries + 1, r.id);
+    r.dsh.attempts.forEach((attempt, index) => {
+      assert.equal(attempt.attempt, index);
+      for (const [name, value] of Object.entries(attempt)) {
+        if (["attempt", "providerEnd", "recordMs", "dispatchMs"].includes(name)) continue;
+        assert.ok(Number.isFinite(value) && value >= 0, `${r.id}:${name}`);
+      }
+      for (const name of ["recordMs", "dispatchMs"]) {
+        assert.ok(attempt[name] === null || (Number.isFinite(attempt[name]) && attempt[name] >= 0), `${r.id}:${name}`);
+      }
+    });
+    assert.ok(r.dsh.harnessSetupMs === null || (Number.isFinite(r.dsh.harnessSetupMs) && r.dsh.harnessSetupMs >= 0));
+    assert.ok(r.dsh.retryGateMs === null || (Number.isFinite(r.dsh.retryGateMs) && r.dsh.retryGateMs >= 0));
+  }
+  assert.match(b.commit || "", /^[0-9a-f]{40}$/);
+  assert.equal(typeof b.worktreeDirty, "boolean");
+  assert.ok(b.engineVersion && b.pluginVersion && b.binary);
+  const engineHash = crypto.createHash("sha256");
+  for (const relative of ["index.cjs", "vendor/liwenjson.js"]) {
+    engineHash.update(relative).update("\0").update(fs.readFileSync(`${npmPath}/${relative}`));
+  }
+  assert.match(b.engineBundleSha256 || "", /^[0-9a-f]{64}$/);
+  assert.equal(b.engineBundleSha256, engineHash.digest("hex"));
+  assert.match(m.engineBinding || "", /same local candidate engine module/);
+  const e = fresh.environment || {};
+  for (const key of ["platform", "release", "arch", "node", "cpu"]) assert.ok(e[key], key);
+  assert.ok(Number.isInteger(e.logicalCpus) && e.logicalCpus > 0);
+  assert.ok(Number.isInteger(e.memoryBytes) && e.memoryBytes > 0);
+  const categories = new Set(cases.map((c) => c.category));
+  for (const category of ["duplicate-conflict", "duplicate-equal", "duplicate-chunk-conflict",
+    "duplicate-chunk-equal", "invalid-type", "no-arguments", "truncation-retry",
+    "large-integer-safe", "large-integer-rounded", "concurrency-session-a", "concurrency-session-b",
+    "provider-max-tokens", "provider-refused", "root-ready-revoked"]) {
+    assert.ok(categories.has(category), category);
+  }
+  assert.equal(doc.baseline.commit, b.commit);
+  assert.equal(doc.baseline.engineBundleSha256, b.engineBundleSha256);
+  assert.ok(Array.isArray(doc.records) && doc.records.length === n && doc.records.every((r) => r.pass));
+  assert.deepEqual(doc.records.map((r) => r.id), fresh.records.map((r) => r.id));
+  assert.deepEqual(doc.records.map(stableRecord), fresh.records.map(stableRecord));
+  const docById = new Map(doc.records.map((r) => [r.id, r]));
+  assert.deepEqual(docById.get("A37").dsh.provider, a37.dsh.provider);
+  assert.equal(docById.get("A37").dsh.dispatches, 0);
+  assert.deepEqual(docById.get("A38").serve.stream.events, a38.serve.stream.events);
+  assert.equal(docById.get("A38").serve.stream.readyStanding, false);
+  assert.equal(docById.get("A38").serve.stream.verdictOk, false);
+  assert.equal(docById.get("A38").dsh.dispatches, 0);
+  assert.deepEqual(doc.sessionIsolation, fresh.sessionIsolation);
+  assert.equal(docById.get("A31").checks.sessionIsolation, true);
+  assert.equal(docById.get("A32").checks.sessionIsolation, true);
+  const { latency: _fl, coldStartMs: _fc, coldStartSamplesMs: _fs, dshStages: _ft, ...freshStable } = s;
+  const { latency: _dl, coldStartMs: _dc, coldStartSamplesMs: _ds, dshStages: _dt, ...docStable } = doc.summary;
+  assert.deepEqual(docStable, freshStable);
+  console.log([n, s.passed, s.failed,
+    s.gateFalsePasses, s.gateFalseRejects, s.gateFalsePassDenominator, s.gateFalseRejectDenominator,
+    s.serveGateFalsePasses, s.serveGateFalseRejects, s.serveGateFalsePassDenominator, s.serveGateFalseRejectDenominator,
+    s.dispatchFalsePasses, s.dispatchFalseRejects, s.dispatchFalsePassDenominator, s.dispatchFalseRejectDenominator,
+    s.retryAttempts, s.retrySuccesses, s.coldStartSamples, m.timingIterations,
+    s.crossEntryDifferences, s.expectedCrossEntryDifferences, b.commit].join(" "));
+ ' "$ADJ_TMP/fresh.json" "$ADJ_DOC" "$CODE/tests/adjudication/cases.jsonl" "$CODE/npm" 2>"$ADJ_TMP/verify.log")" || {
+  fail "EVAL_ADJUDICATION.json evidence is incomplete: $(tail -n 1 "$ADJ_TMP/verify.log")"
+  ADJ_VALUES=""
+ }
+ read -r ADJ_N ADJ_P ADJ_F ADJ_GP ADJ_GR ADJ_GPD ADJ_GRD ADJ_SP ADJ_SR ADJ_SPD ADJ_SRD \
+  ADJ_DP ADJ_DR ADJ_DPD ADJ_DRD ADJ_RA ADJ_RS ADJ_COLD ADJ_TI ADJ_XD ADJ_XE ADJ_COMMIT <<< "$ADJ_VALUES"
+ if [ -n "$ADJ_N" ] && [ "$ADJ_N" -ge 24 ] && [ "$ADJ_N" -le 40 ] \
+  && [ "$ADJ_P" -eq "$ADJ_N" ] && [ "$ADJ_F" -eq 0 ] \
+  && [ "$ADJ_GPD" -gt 0 ] && [ "$ADJ_GRD" -gt 0 ] \
+  && [ "$ADJ_SPD" -gt 0 ] && [ "$ADJ_SRD" -gt 0 ] \
+  && [ "$ADJ_DPD" -gt 0 ] && [ "$ADJ_DRD" -gt 0 ] \
+  && [ "$ADJ_RA" -gt 0 ] && [ "$ADJ_RS" -eq "$ADJ_RA" ] \
+  && [ "$ADJ_COLD" -ge 5 ] && [ "$ADJ_TI" -ge 5 ] \
+  && [ "$ADJ_XD" -eq "$ADJ_XE" ] && [ -n "$ADJ_COMMIT" ]; then
+  derive "adjudication_cases" "$ADJ_P/$ADJ_N" "node tests/adjudication/run.mjs"
+  require_line "$ROOT/README.md" "跨入口派发裁决" "$ADJ_P/$ADJ_N" "0/$ADJ_GPD" "0/$ADJ_GRD" "0/$ADJ_DPD" "0/$ADJ_DRD" "retry \`$ADJ_RA/$ADJ_RS\`"
+  require_line "$ACC" "跨入口派发裁决" "$ADJ_P/$ADJ_N" "0/$ADJ_GPD" "0/$ADJ_GRD" "0/$ADJ_DPD" "0/$ADJ_DRD" "retry \`$ADJ_RA/$ADJ_RS\`"
+  require_line "$REVIEW" "Dispatch adjudication" "$ADJ_P/$ADJ_N" "0/$ADJ_GPD" "0/$ADJ_GRD" "0/$ADJ_DPD" "0/$ADJ_DRD" "retry \`$ADJ_RA/$ADJ_RS\`"
+  require_line "$ADJ" "passing cases" "$ADJ_P/$ADJ_N"
+  require_line "$ADJ" "npm gate false-pass/false-reject" "0/$ADJ_GPD" "0/$ADJ_GRD"
+  require_line "$ADJ" "native serve is" "0/$ADJ_SPD" "0/$ADJ_SRD"
+  require_line "$ADJ" "dispatch is" "0/$ADJ_DPD" "0/$ADJ_DRD"
+  require_line "$ADJ" "retry is" "\`$ADJ_RA/$ADJ_RS\`"
+  require_line "$REPRO" "记录 $ADJ_N 例" "$ADJ_P/$ADJ_N"
+  require_line "$REPRO" "npm gate" "0/$ADJ_GPD" "0/$ADJ_GRD" "native serve" "0/$ADJ_SPD" "0/$ADJ_SRD"
+  require_line "$REPRO" "dispatch 为" "0/$ADJ_DPD" "0/$ADJ_DRD"
+  require_line "$PRODUCT" "在 $ADJ_N 个本地合成用例" "$ADJ_P/$ADJ_N"
+  require_line "$PRODUCT" "provider 终态" "root_ready"
+  require_line "$ADJ" "All $ADJ_N cases declare a provider terminal state"
+  require_line "$ADJ" "A37 exercises" "zero tool-body executions"
+  require_line "$ADJ" "A39 exercises" "provider \`refused\`" "zero tool-body executions" "synthetic orchestration"
+  require_line "$ADJ" "production stream-to-view" "TC-END-02" "TC-RESP-02" "ToolCallView::is_executable() == false"
+  require_line "$ADJ" "A38 records" "root_ready" "root_invalid" "ready_standing: false"
+  require_line "$ADJ" "A31–A32 run" "asynchronous call pipelines" "host authorization" "call ID"
+  require_line "$ADJ" "provider ends \`max_tokens\`" "ends \`complete\`"
+  require_line "$AI" "当前版本（$ENGINE_VERSION）"
+  require_line "$AI" "公开基线是 \`v$ENGINE_VERSION\`" "$ADJ_N 例" "未完成项不写成已达标"
+  require_line "$REVIEW" "baseline commit" "$ADJ_COMMIT"
+  require_line "$ADJ" "baseline commit" "$ADJ_COMMIT"
+  require_line "$ADJ" "same local candidate engine module" "engineBundleSha256"
+  require_line "$ADJ" "summary.dshStages" "raw samples" "Unexecuted record/dispatch/retry stages"
+  require_line "$ADJ" "five cold-start" "before spawning" "after \`hello\`"
+ else
+  fail "EVAL_ADJUDICATION.json does not prove 24–40 passing cases with zero false passes/rejects and complete decision denominators"
+ fi
+ rm -rf "$ADJ_TMP"
+fi
+
+DEMO_DOC="$CODE/docs/EVAL_DEMO.json"
+if [ ! -f "$DEMO_DOC" ]; then
+ fail "missing code/docs/EVAL_DEMO.json"
+else
+ DEMO_TMP="$(mktemp "${TMPDIR:-/tmp}/claims_demo.XXXXXX")"
+ if ! node tests/adjudication/demo.mjs --json >"$DEMO_TMP" 2>&1; then
+  fail "the side-effect-free dispatch demo did not pass"
+ fi
+ DEMO_VALUES="$(node -e '
+  const assert = require("node:assert/strict");
+  const fs = require("node:fs");
+  const [freshPath, docPath] = process.argv.slice(1);
+  const fresh = JSON.parse(fs.readFileSync(freshPath, "utf8"));
+  const doc = JSON.parse(fs.readFileSync(docPath, "utf8"));
+  const want = {
+   "normal-allow": [1, 0, 1],
+   "syntax-retry": [0, 1, 1],
+   "schema-conflict": [0, 0, 0],
+   "host-denial": [0, 0, 0],
+  };
+  assert.equal(fresh.sideEffects, 0);
+  assert.equal(fresh.scenes.length, 4);
+  assert.equal(new Set(fresh.scenes.map((s) => s.id)).size, 4);
+  for (const s of fresh.scenes) {
+   assert.deepEqual([s.firstAttemptToolBodies, s.retries, s.totalToolBodies], want[s.id]);
+  }
+  const retry = fresh.scenes.find((s) => s.id === "syntax-retry");
+  assert.equal(retry.provider.initialEnd, "max_tokens");
+  assert.equal(retry.provider.finalEnd, "complete");
+  assert.deepEqual(doc, fresh);
+  console.log("ok", fresh.scenes.length, fresh.sideEffects);
+ ' "$DEMO_TMP" "$DEMO_DOC" 2>"$DEMO_TMP.log")" || {
+  fail "EVAL_DEMO.json does not prove the four unique dispatch-count scenes with zero side effects"
+  DEMO_VALUES=""
+ }
+ read -r DEMO_OK DEMO_N DEMO_SIDE <<< "$DEMO_VALUES"
+ if [ "$DEMO_OK" != "ok" ] || [ "$DEMO_N" -ne 4 ] || [ "$DEMO_SIDE" -ne 0 ]; then
+  fail "EVAL_DEMO.json does not prove the four dispatch-count scenes with zero side effects"
+ else
+  derive "demo_scenes" "$DEMO_N scenes, $DEMO_SIDE side effects" "node tests/adjudication/demo.mjs --json"
+  require_line "$ADJ" "Normal allow:" "first \`1\`" "retries \`0\`" "total \`1\`"
+  require_line "$ADJ" "Truncated JSON:" "first \`0\`" "retries \`1\`" "total \`1\`"
+  require_line "$ADJ" "Schema conflict:" "first \`0\`" "retries \`0\`" "total \`0\`"
+  require_line "$ADJ" "Host permission denial:" "first \`0\`" "retries \`0\`" "total \`0\`"
+  require_line "$ADJ" "side effects=0"
+ fi
+ rm -f "$DEMO_TMP" "$DEMO_TMP.log"
+fi
+
+# --- DSH candidate unit tests and real-host dispatch evidence -----------------
+PLUGIN="$ROOT/plugin"
+PLUGIN_REAL="$PLUGIN/docs/EVAL_REAL_HARNESS.json"
+if [ ! -f "$PLUGIN/package.json" ] || [ ! -f "$PLUGIN_REAL" ]; then
+ fail "missing plugin/package.json or plugin/docs/EVAL_REAL_HARNESS.json"
+else
+ if ! PLUGIN_TEST_OUT="$(npm --prefix "$PLUGIN" test 2>&1)"; then
+  fail "DSH plugin unit tests failed: $(printf '%s\n' "$PLUGIN_TEST_OUT" | tail -1)"
+ fi
+ PLUGIN_N="$(printf '%s\n' "$PLUGIN_TEST_OUT" | sed -n -e 's/^# tests \([0-9][0-9]*\)$/\1/p' -e 's/^ℹ tests \([0-9][0-9]*\)$/\1/p' | head -1)"
+ PLUGIN_VALUES="$(node -e '
+  const assert = require("node:assert/strict");
+  const crypto = require("node:crypto");
+  const fs = require("node:fs");
+  const [pluginPath, versionPath, reportPath] = process.argv.slice(1);
+  const pkg = JSON.parse(fs.readFileSync(`${pluginPath}/package.json`, "utf8"));
+  const engine = fs.readFileSync(versionPath, "utf8").match(/pub const VERSION : String = "([^"]+)"/)?.[1];
+  const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+  const hash = (path) => crypto.createHash("sha256").update(fs.readFileSync(path)).digest("hex");
+  const sourceSha256 = Object.fromEntries([
+    "package.json", "package-lock.json", "index.js", "test/real-harness.mjs",
+    "src/config.js", "src/redact.js", "src/log.js", "src/gate.js", "src/host.js",
+  ].map((name) => [name, hash(`${pluginPath}/${name}`)]));
+  const engineRuntimeSha256 = Object.fromEntries([
+    "package.json", "index.mjs", "mcp.cjs", "vendor/liwenjson.js",
+  ].map((name) => [name, hash(`${pluginPath}/node_modules/liwenjson/${name}`)]));
+  assert.equal(pkg.name, "liwenjson-dsh");
+  assert.ok(engine);
+  assert.equal(pkg.dependencies.liwenjson, engine);
+  assert.equal(report.plugin, pkg.name);
+  assert.equal(report.pluginVersion, pkg.version);
+  assert.equal(report.engineVersion, engine);
+  assert.deepEqual(report.sourceSha256, sourceSha256);
+  assert.deepEqual(report.engineRuntimeSha256, engineRuntimeSha256);
+  assert.equal(report.host, "DeepSeek Harness");
+  assert.equal(report.hostVersion, "0.2.2-rc.2");
+  assert.equal(report.hostVersionExitCode, 0);
+  assert.equal(report.assertionsPassed, true);
+  assert.equal(report.allowedWriteDispatches, 1);
+  assert.equal(report.resumedWriteDispatches, 1);
+  assert.ok(Number.isInteger(report.deniedWriteAttempts) && report.deniedWriteAttempts > 0);
+  assert.equal(report.deniedWriteDispatches, 0);
+  assert.equal(report.deniedFileCreated, false);
+  assert.deepEqual(report.decisionRecords, {
+    allow: 1, deny: report.deniedWriteAttempts, resume: 1,
+  });
+  console.log([pkg.version, report.hostVersion, report.allowedWriteDispatches,
+    report.deniedWriteAttempts, report.deniedWriteDispatches].join(" "));
+ ' "$PLUGIN" "$CODE/version.mbt" "$PLUGIN_REAL" 2>/dev/null)" || PLUGIN_VALUES=""
+ read -r PLUGIN_VERSION PLUGIN_HOST PLUGIN_ALLOW PLUGIN_DENY PLUGIN_DENY_DISPATCH <<< "$PLUGIN_VALUES"
+ if [ -n "$PLUGIN_N" ] && [ -n "$PLUGIN_VERSION" ] \
+  && [ "$PLUGIN_ALLOW" -eq 1 ] && [ "$PLUGIN_DENY" -gt 0 ] && [ "$PLUGIN_DENY_DISPATCH" -eq 0 ]; then
+  derive "dsh_unit_tests" "$PLUGIN_N/$PLUGIN_N" "npm --prefix plugin test"
+  derive "dsh_real_host" "$PLUGIN_VERSION / $PLUGIN_HOST" "plugin/docs/EVAL_REAL_HARNESS.json"
+  require_line "$ROOT/README.md" "DSH real Harness evidence" "$PLUGIN_N/$PLUGIN_N" "$PLUGIN_VERSION" "$PLUGIN_HOST" "denied dispatch \`$PLUGIN_DENY_DISPATCH\`"
+  require_line "$REVIEW" "DSH real Harness evidence" "$PLUGIN_N/$PLUGIN_N" "$PLUGIN_VERSION" "$PLUGIN_HOST" "denied dispatch \`$PLUGIN_DENY_DISPATCH\`"
+  require_line "$PLUGIN/docs/RELEASE.md" "当前候选单元测试" "$PLUGIN_N/$PLUGIN_N"
+  require_line "$PLUGIN/docs/RELEASE.md" "real Harness dispatch evidence" "$PLUGIN_HOST" "denied dispatch \`$PLUGIN_DENY_DISPATCH\`"
+  require_line "$PLUGIN/README.md" "Current unpublished-candidate evidence" "$ENGINE_VERSION"
+  require_line "$PLUGIN/README.md" "unit tests, Schema" "$PLUGIN_N/$PLUGIN_N"
+  require_line "$PLUGIN/README.zh.md" "当前未发布候选" "$ENGINE_VERSION"
+  require_line "$PLUGIN/README.zh.md" "单测" "$PLUGIN_N/$PLUGIN_N"
+ else
+  fail "DSH plugin evidence does not match the current candidate and real Harness dispatch counts"
  fi
 fi
 

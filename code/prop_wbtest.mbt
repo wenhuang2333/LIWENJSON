@@ -392,7 +392,7 @@ fn tc_value_text(input : String) -> String {
 fn tc_check_valid(input : String, opts : Options, tag : String) -> Unit raise {
   let o = attempt(input, opts)
   if o.err == "" {
-    if !is_valid_json(o.text) {
+    if !is_well_formed_unicode(o.text) || !is_valid_json(o.text) {
       println(tag + " input: " + input)
       println(tag + " output: " + o.text)
       assert_true(false, msg="repair produced text that is not valid JSON")
@@ -540,7 +540,9 @@ fn tc_path_ok(v : Json, path : Array[PathSegment]) -> Bool {
 ///|
 /// Every generated "valid" document really is valid JSON.
 test "TC-P-00 generator soundness" {
-  for doc in tc_valid_docs(20261014L, tc_cases()) {
+  let r = tc_lcg(20261014L)
+  for _i = 0; _i < tc_cases(); _i = _i + 1 {
+    let doc = tc_doc(r)
     if !is_valid_json(doc) {
       println(doc)
       assert_true(false, msg="generator emitted a document core JSON rejects")
@@ -562,7 +564,9 @@ test "TC-P-01 repaired output is valid JSON" {
     skip_prose: true,
   }
   let multi : Options = { ..Options::default(), multi_root: AsArray, }
-  for input in tc_fuzz_inputs(20261015L, tc_cases()) {
+  let r = tc_lcg(20261015L)
+  for _i = 0; _i < tc_cases(); _i = _i + 1 {
+    let input = tc_fuzz_input(r)
     tc_check_valid(input, opts, "TC-P-01 default")
     tc_check_valid(input, indent2, "TC-P-01 indent")
     tc_check_valid(input, lookahead, "TC-P-01 lookahead")
@@ -578,7 +582,9 @@ test "TC-P-01 repaired output is valid JSON" {
 /// TC-P-02 (a): repairing a repaired text is the identity with no records.
 test "TC-P-02 repair is idempotent" {
   let opts = Options::default()
-  for input in tc_fuzz_inputs(20261016L, tc_cases()) {
+  let r = tc_lcg(20261016L)
+  for _i = 0; _i < tc_cases(); _i = _i + 1 {
+    let input = tc_fuzz_input(r)
     let first = attempt(input, opts)
     if first.err == "" {
       let second = attempt(first.text, opts)
@@ -596,7 +602,9 @@ test "TC-P-02 repair is idempotent" {
 /// repaired text re-parses to the same `Json` value.
 test "TC-P-02 valid documents are the fixed point" {
   let opts = Options::default()
-  for doc in tc_valid_docs(20261017L, tc_cases()) {
+  let r = tc_lcg(20261017L)
+  for _i = 0; _i < tc_cases(); _i = _i + 1 {
+    let doc = tc_doc(r)
     let o = attempt(doc, opts)
     if o.err != "" || o.recs != "" {
       println(doc)

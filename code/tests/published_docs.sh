@@ -74,15 +74,70 @@ printf 'published documents: %d\n' "${#PUBLISHED[@]}"
 #
 # `NOTREE.md` is on the list because its numbers are the memory ratios, and
 # `memory_gate.py` -- not `claims.sh` -- is what keeps those honest.
-FIGURE_FREE=".github/SECURITY.md code/docs/PROTOCOL.md code/docs/SPEC.md code/docs/INTEGRATIONS.md code/docs/NOTREE.md code/docs/MEMORY.md code/docs/EVAL.md code/docs/EVAL_AMBIGUITY.md code/docs/EVAL_INDEPENDENT.md code/docs/EVAL_PATHS.md code/docs/EVAL_REFERENCE.md code/docs/EVAL_REGISTRATION.md code/docs/READINESS.md code/docs/DIVERGENCES.md code/docs/CONFORMANCE.md code/tests/eval/third_party/jsontestsuite/PROVENANCE.md code/tests/eval/third_party/jsontestsuite/README.md code/CHANGELOG.md code/SECURITY.md code/CONTRIBUTING.md .github/ISSUE_TEMPLATE/defect.md .github/ISSUE_TEMPLATE/new-rule.md .github/PULL_REQUEST_TEMPLATE.md"
+FIGURE_FREE=".github/SECURITY.md code/docs/PROTOCOL.md code/docs/SPEC.md code/docs/INTEGRATIONS.md code/docs/NOTREE.md code/docs/MEMORY.md code/docs/EVAL.md code/docs/EVAL_AMBIGUITY.md code/docs/EVAL_INDEPENDENT.md code/docs/EVAL_PATHS.md code/docs/EVAL_REFERENCE.md code/docs/EVAL_REGISTRATION.md code/docs/READINESS.md code/docs/DIVERGENCES.md code/docs/CONFORMANCE.md code/tests/eval/third_party/jsontestsuite/PROVENANCE.md code/tests/eval/third_party/jsontestsuite/README.md plugin/docs/MIGRATION.md plugin/docs/DETAIL.md plugin/docs/CHANGELOG.md code/CHANGELOG.md code/SECURITY.md code/CONTRIBUTING.md .github/ISSUE_TEMPLATE/defect.md .github/ISSUE_TEMPLATE/new-rule.md .github/PULL_REQUEST_TEMPLATE.md code/tests/claude-e2e/README.md code/tests/media/README.md static/demo/README.md static/demo/mcp-claude/README.md"
 
 CLAIMS="code/tests/claims.sh"
+CHECKED="$(mktemp)"
+trap 'rm -f "$CHECKED"' EXIT
+python3 - "$CLAIMS" "$ROOT" >"$CHECKED" <<'PY'
+import re
+import shlex
+import sys
+from pathlib import Path
+
+claims = Path(sys.argv[1])
+root = Path(sys.argv[2]).resolve()
+env = {"ROOT": str(root), "CODE": str(root / "code")}
+checked = set()
+for raw in claims.read_text(encoding="utf-8").splitlines():
+    line = raw.strip()
+    if not line or line.startswith("#"):
+        continue
+    assignment = re.match(r"([A-Z_][A-Z0-9_]*)=(.*)$", line)
+    if assignment:
+        name, value = assignment.groups()
+        if "$(" in value:
+            continue
+        try:
+            parts = shlex.split(value, posix=True)
+        except ValueError:
+            continue
+        if len(parts) == 1:
+            env[name] = parts[0]
+        continue
+    call = re.match(r'require_line\s+("(?:[^"\\]|\\.)*"|\S+)', line)
+    if call is None:
+        continue
+    try:
+        value = shlex.split(call.group(1), posix=True)[0]
+    except (ValueError, IndexError):
+        continue
+    for _ in range(8):
+        expanded = re.sub(
+            r"\$\{([A-Z_][A-Z0-9_]*)\}|\$([A-Z_][A-Z0-9_]*)",
+            lambda match: env.get(match.group(1) or match.group(2), match.group(0)),
+            value,
+        )
+        if expanded == value:
+            break
+        value = expanded
+    if "$" in value:
+        continue
+    path = Path(value)
+    if not path.is_absolute():
+        path = root / path
+    try:
+        checked.add(path.resolve().relative_to(root).as_posix())
+    except ValueError:
+        continue
+for path in sorted(checked):
+    print(path)
+PY
 for f in "${PUBLISHED[@]}"; do
   case " $FIGURE_FREE " in
     *" $f "*) continue ;;
   esac
-  base="$(basename "$f")"
-  if ! grep -qF "$base" "$CLAIMS"; then
+  if ! grep -qxF "$f" "$CHECKED"; then
     fail "$f is published and quotes figures, but claims.sh never searches it"
   fi
 done
@@ -93,7 +148,7 @@ done
 # the right behaviour for a document that is deliberately local -- but not for a
 # name that was deleted or mistyped. Every path claims.sh mentions under
 # $ROOT/ must exist, unless it is a known local-only document.
-LOCAL_ONLY="产品文档.md code/docs/RULES.md code/docs/ERRORS.md code/docs/BENCHMARK.md code/docs/REPRODUCE.md code/docs/TRACEABILITY.md code/docs/AI_USAGE.md code/docs/GITHUB.md code/docs/RELEASE_READINESS.md code/docs/LLM_EVENTS.md code/docs/PROVIDER_PROBE.md"
+LOCAL_ONLY="产品文档.md code/docs/RULES.md code/docs/ERRORS.md code/docs/BENCHMARK.md code/docs/REPRODUCE.md code/docs/TRACEABILITY.md code/docs/GITHUB.md code/docs/RELEASE_READINESS.md code/docs/LLM_EVENTS.md code/docs/PROVIDER_PROBE.md"
 while IFS= read -r ref; do
   [ -n "$ref" ] || continue
   # `$ROOT/x`, `$CODE/x` and bare `$ROOT/...`-style names both appear; reduce to
@@ -159,6 +214,59 @@ if [ -f code/SECURITY.md ] && [ -f .github/SECURITY.md ]; then
   fi
 elif [ -f code/SECURITY.md ] || [ -f .github/SECURITY.md ]; then
   fail "SECURITY.md exists at only one of the two paths GitHub or a reader expects"
+fi
+
+# --- 5. inline and reference-style links resolve to published files -----------
+if ! python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root = Path.cwd()
+files = subprocess.check_output(
+    ["git", "ls-files", "-co", "--exclude-standard", "*.md"], text=True,
+).splitlines()
+problems = []
+
+
+def check_target(name, target):
+    target = target.strip().split()[0].strip("<>")
+    if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+        return
+    target = target.split("#", 1)[0].split("?", 1)[0]
+    if not target:
+        return
+    dest = (path.parent / target).resolve()
+    if not dest.is_relative_to(root.resolve()):
+        problems.append(f"{name} -> {target}: outside repository")
+    elif not dest.exists():
+        problems.append(f"{name} -> {target}: missing")
+    elif subprocess.run(
+        ["git", "check-ignore", "-q", str(dest.relative_to(root))],
+    ).returncode == 0:
+        problems.append(f"{name} -> {target}: target is local-only")
+
+
+for name in files:
+    path = root / name
+    text = path.read_text(encoding="utf-8", errors="replace")
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    text = re.sub(r"`[^`\n]*`", "", text)
+    for target in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+        check_target(name, target)
+    definitions = dict(re.findall(r"^\s{0,3}\[[^\]]+\]:\s*(\S+)", text, flags=re.M))
+    for target in definitions.values():
+        check_target(name, target)
+    for label in re.findall(r"!?\[[^\]]+\]\[([^\]]+)\]", text):
+        if label and label.casefold() not in {key.casefold() for key in definitions}:
+            problems.append(f"{name} -> [{label}]: missing reference definition")
+for problem in problems:
+    print(f"FAIL {problem}", file=sys.stderr)
+raise SystemExit(bool(problems))
+PY
+then
+  FAIL=$((FAIL + 1))
 fi
 
 if [ "$FAIL" -gt 0 ]; then

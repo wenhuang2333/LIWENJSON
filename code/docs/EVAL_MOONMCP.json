@@ -1,0 +1,3054 @@
+{
+  "aggregate": {
+    "correct": 20,
+    "executed": 20,
+    "latencyMs": {
+      "authMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      },
+      "bodyMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      },
+      "clientE2EMs": {
+        "max": 0.093708,
+        "mean": 0.0611062,
+        "median": 0.056854,
+        "min": 0.044625,
+        "samples": 20
+      },
+      "dispatchMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      },
+      "extractDeclarationMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 20
+      },
+      "gateMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0,
+        "min": 0,
+        "samples": 15
+      },
+      "handlerBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      },
+      "postNextBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      },
+      "preNextBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 10
+      }
+    },
+    "rates": {
+      "authorizationAcceptance": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "bindingFailure": {
+        "denominator": 20,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "bodyExecution": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "correctness": {
+        "denominator": 20,
+        "numerator": 20,
+        "value": 1.0
+      },
+      "dispatch": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "error": {
+        "denominator": 20,
+        "numerator": 10,
+        "value": 0.5
+      },
+      "failure": {
+        "denominator": 20,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "gateAcceptance": {
+        "denominator": 15,
+        "numerator": 10,
+        "value": 0.6666666666666666
+      },
+      "handlerBinding": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "refusal": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "retrySuccess": {
+        "denominator": 0,
+        "numerator": 0,
+        "value": null
+      }
+    },
+    "rawLength": 20,
+    "samples": 20,
+    "uniqueCorrectnessCounts": [
+      {
+        "case": "missing_declaration",
+        "code": "E070",
+        "count": 5,
+        "dispatchedThisCall": false
+      },
+      {
+        "case": "no_arguments",
+        "code": "allowed",
+        "count": 5,
+        "dispatchedThisCall": true
+      },
+      {
+        "case": "normal_authorized",
+        "code": "allowed",
+        "count": 5,
+        "dispatchedThisCall": true
+      },
+      {
+        "case": "schema_conflict",
+        "code": "E070",
+        "count": 5,
+        "dispatchedThisCall": false
+      }
+    ]
+  },
+  "assertionsPassed": true,
+  "baseline": {
+    "commit": "8583154f5005a4bfa4a14ebddab8ff746b67a90d",
+    "dirty": true,
+    "dirtyStatus": " M .github/SECURITY.md\n M .github/workflows/ci.yml\n M .gitignore\n M NOTICE\n M README.md\n M code/CHANGELOG.md\n M code/README.md\n M code/README.zh.md\n M code/SECURITY.md\n M code/api.mbt\n M code/cmd/liwenjson/args.mbt\n M code/cmd/liwenjson/main.mbt\n M code/cmd/liwenjson/mcp.mbt\n M code/docs/ACCEPTANCE.md\n M code/docs/EVAL.md\n M code/docs/EVAL_AMBIGUITY.md\n M code/docs/EVAL_PATHS.md\n M code/docs/INTEGRATIONS.md\n M code/docs/MCP.md\n M code/docs/PROTOCOL.md\n M code/docs/SPEC.md\n M code/examples/agent_loop/main.mbt\n M code/hint.mbt\n M code/hint_wbtest.mbt\n M code/llm/provider_wbtest.mbt\n M code/moon.mod\n M code/npm/vendor/liwenjson.js\n M code/options_wbtest.mbt\n M code/pkg.generated.mbti\n M code/plan.mbt\n M code/plan_wbtest.mbt\n M code/prop_wbtest.mbt\n M code/python/tests/test_readme.py\n M code/tests/claims.sh\n M code/tests/cli_smoke.sh\n M code/tests/conformance/run_conformance.py\n M code/tests/hook_replay.py\n M code/tests/published_docs.sh\n M code/text.mbt\n M static/demo/index.html\n M static/demo/liwenjson.js\n M static/demo/mcp-claude/README.md\n?? .claude/\n?? .github/workflows/release-platform.yml\n?? .qoder/\n?? code/docs/ADJUDICATION.md\n?? code/docs/AI_USAGE.md\n?? code/docs/EVAL_ADJUDICATION.json\n?? code/docs/EVAL_DEMO.json\n?? code/docs/EVAL_MOONMCP.json\n?? code/docs/EVAL_PLATFORM_MACOS.json\n?? code/docs/EVAL_PLATFORM_MACOS_CLEAN.json\n?? code/docs/EVAL_SCHEMA_SUITE.json\n?? code/docs/REPRODUCE.md\n?? code/docs/REVIEW.md\n?? code/examples/moonmcp_middleware/\n?? code/tests/adjudication/\n?? code/tests/eval/official_schema_suite.py\n?? code/tests/eval/third_party/json-schema-test-suite/\n?? code/tests/moonmcp_pilot.py\n?? code/tests/release_platform_check.py\n?? plugin/"
+  },
+  "binary": {
+    "path": "/Users/zhanshishan/Desktop/Moonbit 黑客松/code/_build/native/release/build/examples/moonmcp_middleware/moonmcp_middleware.exe",
+    "sha256": "dcc53ff8c604bf2cdbe9747d3b94b506c0f178b76eb73ffc3e4e8776a638f3ad"
+  },
+  "bindingEvidence": "handler-recomputed-canonical-json",
+  "cases": [
+    {
+      "correct": 5,
+      "executed": 5,
+      "expected": {
+        "code": "allowed",
+        "dispatchedThisCall": true
+      },
+      "latencyMs": {
+        "authMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "bodyMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "clientE2EMs": {
+          "max": 0.093708,
+          "mean": 0.07459980000000001,
+          "median": 0.071583,
+          "min": 0.057083,
+          "samples": 5
+        },
+        "dispatchMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "extractDeclarationMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "gateMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "handlerBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "postNextBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "preNextBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        }
+      },
+      "name": "normal_authorized",
+      "rates": {
+        "authorizationAcceptance": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "bindingFailure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "bodyExecution": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "correctness": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "dispatch": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "error": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "failure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "gateAcceptance": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "handlerBinding": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "refusal": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "retrySuccess": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        }
+      },
+      "rawLength": 5,
+      "sampleIndexes": [
+        0,
+        4,
+        8,
+        12,
+        16
+      ],
+      "samples": 5,
+      "uniqueCorrectnessCounts": [
+        {
+          "code": "allowed",
+          "count": 5,
+          "dispatchedThisCall": true
+        }
+      ]
+    },
+    {
+      "correct": 5,
+      "executed": 5,
+      "expected": {
+        "code": "E070",
+        "dispatchedThisCall": false
+      },
+      "latencyMs": {
+        "authMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "bodyMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "clientE2EMs": {
+          "max": 0.077541,
+          "mean": 0.05984160000000001,
+          "median": 0.0565,
+          "min": 0.049958,
+          "samples": 5
+        },
+        "dispatchMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "extractDeclarationMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "gateMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "handlerBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "postNextBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "preNextBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        }
+      },
+      "name": "schema_conflict",
+      "rates": {
+        "authorizationAcceptance": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "bindingFailure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "bodyExecution": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "correctness": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "dispatch": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "error": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "failure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "gateAcceptance": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "handlerBinding": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "refusal": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "retrySuccess": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        }
+      },
+      "rawLength": 5,
+      "sampleIndexes": [
+        1,
+        5,
+        9,
+        13,
+        17
+      ],
+      "samples": 5,
+      "uniqueCorrectnessCounts": [
+        {
+          "code": "E070",
+          "count": 5,
+          "dispatchedThisCall": false
+        }
+      ]
+    },
+    {
+      "correct": 5,
+      "executed": 5,
+      "expected": {
+        "code": "allowed",
+        "dispatchedThisCall": true
+      },
+      "latencyMs": {
+        "authMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "bodyMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "clientE2EMs": {
+          "max": 0.064875,
+          "mean": 0.057499999999999996,
+          "median": 0.056625,
+          "min": 0.051625,
+          "samples": 5
+        },
+        "dispatchMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "extractDeclarationMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "gateMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "handlerBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "postNextBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "preNextBindingMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        }
+      },
+      "name": "no_arguments",
+      "rates": {
+        "authorizationAcceptance": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "bindingFailure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "bodyExecution": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "correctness": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "dispatch": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "error": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "failure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "gateAcceptance": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "handlerBinding": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "refusal": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "retrySuccess": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        }
+      },
+      "rawLength": 5,
+      "sampleIndexes": [
+        2,
+        6,
+        10,
+        14,
+        18
+      ],
+      "samples": 5,
+      "uniqueCorrectnessCounts": [
+        {
+          "code": "allowed",
+          "count": 5,
+          "dispatchedThisCall": true
+        }
+      ]
+    },
+    {
+      "correct": 5,
+      "executed": 5,
+      "expected": {
+        "code": "E070",
+        "dispatchedThisCall": false
+      },
+      "latencyMs": {
+        "authMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "bodyMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "clientE2EMs": {
+          "max": 0.068542,
+          "mean": 0.0524834,
+          "median": 0.049459,
+          "min": 0.044625,
+          "samples": 5
+        },
+        "dispatchMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "extractDeclarationMs": {
+          "max": 0,
+          "mean": 0.0,
+          "median": 0,
+          "min": 0,
+          "samples": 5
+        },
+        "gateMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "handlerBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "postNextBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        },
+        "preNextBindingMs": {
+          "max": null,
+          "mean": null,
+          "median": null,
+          "min": null,
+          "samples": 0
+        }
+      },
+      "name": "missing_declaration",
+      "rates": {
+        "authorizationAcceptance": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "bindingFailure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "bodyExecution": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "correctness": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "dispatch": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "error": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "failure": {
+          "denominator": 5,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "gateAcceptance": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "handlerBinding": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "refusal": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "retrySuccess": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        }
+      },
+      "rawLength": 5,
+      "sampleIndexes": [
+        3,
+        7,
+        11,
+        15,
+        19
+      ],
+      "samples": 5,
+      "uniqueCorrectnessCounts": [
+        {
+          "code": "E070",
+          "count": 5,
+          "dispatchedThisCall": false
+        }
+      ]
+    }
+  ],
+  "coldStart": {
+    "correct": 5,
+    "executed": 5,
+    "latencyMs": {
+      "initializeE2eMs": {
+        "max": 2.421208,
+        "mean": 2.1759082,
+        "median": 2.21275,
+        "min": 1.900625,
+        "samples": 5
+      },
+      "spawnToInitializeMs": {
+        "max": 3.409333,
+        "mean": 3.0567414,
+        "median": 3.084166,
+        "min": 2.667541,
+        "samples": 5
+      }
+    },
+    "rates": {
+      "correctness": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "error": {
+        "denominator": 5,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "failure": {
+        "denominator": 5,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "retrySuccess": {
+        "denominator": 0,
+        "numerator": 0,
+        "value": null
+      }
+    },
+    "raw": [
+      {
+        "correct": true,
+        "initializeE2eMs": 2.421208,
+        "initializeE2eNs": 2421208,
+        "process": 1,
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "listChanged": true,
+                "subscribe": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "canonicalized-object adjudication pilot",
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {
+              "name": "liwenjson-moonmcp-pilot",
+              "version": "1.5.4"
+            }
+          }
+        },
+        "request": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "capabilities": {},
+            "clientInfo": {
+              "name": "liwenjson-pilot-probe",
+              "version": "1"
+            },
+            "protocolVersion": "2025-06-18"
+          }
+        },
+        "spawnToInitializeMs": 3.409333,
+        "spawnToInitializeNs": 3409333
+      },
+      {
+        "correct": true,
+        "initializeE2eMs": 2.21275,
+        "initializeE2eNs": 2212750,
+        "process": 2,
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "listChanged": true,
+                "subscribe": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "canonicalized-object adjudication pilot",
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {
+              "name": "liwenjson-moonmcp-pilot",
+              "version": "1.5.4"
+            }
+          }
+        },
+        "request": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "capabilities": {},
+            "clientInfo": {
+              "name": "liwenjson-pilot-probe",
+              "version": "1"
+            },
+            "protocolVersion": "2025-06-18"
+          }
+        },
+        "spawnToInitializeMs": 3.084166,
+        "spawnToInitializeNs": 3084166
+      },
+      {
+        "correct": true,
+        "initializeE2eMs": 2.3115,
+        "initializeE2eNs": 2311500,
+        "process": 3,
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "listChanged": true,
+                "subscribe": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "canonicalized-object adjudication pilot",
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {
+              "name": "liwenjson-moonmcp-pilot",
+              "version": "1.5.4"
+            }
+          }
+        },
+        "request": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "capabilities": {},
+            "clientInfo": {
+              "name": "liwenjson-pilot-probe",
+              "version": "1"
+            },
+            "protocolVersion": "2025-06-18"
+          }
+        },
+        "spawnToInitializeMs": 3.218334,
+        "spawnToInitializeNs": 3218334
+      },
+      {
+        "correct": true,
+        "initializeE2eMs": 2.033458,
+        "initializeE2eNs": 2033458,
+        "process": 4,
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "listChanged": true,
+                "subscribe": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "canonicalized-object adjudication pilot",
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {
+              "name": "liwenjson-moonmcp-pilot",
+              "version": "1.5.4"
+            }
+          }
+        },
+        "request": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "capabilities": {},
+            "clientInfo": {
+              "name": "liwenjson-pilot-probe",
+              "version": "1"
+            },
+            "protocolVersion": "2025-06-18"
+          }
+        },
+        "spawnToInitializeMs": 2.904333,
+        "spawnToInitializeNs": 2904333
+      },
+      {
+        "correct": true,
+        "initializeE2eMs": 1.900625,
+        "initializeE2eNs": 1900625,
+        "process": 5,
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "listChanged": true,
+                "subscribe": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "canonicalized-object adjudication pilot",
+            "protocolVersion": "2025-06-18",
+            "serverInfo": {
+              "name": "liwenjson-moonmcp-pilot",
+              "version": "1.5.4"
+            }
+          }
+        },
+        "request": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "method": "initialize",
+          "params": {
+            "capabilities": {},
+            "clientInfo": {
+              "name": "liwenjson-pilot-probe",
+              "version": "1"
+            },
+            "protocolVersion": "2025-06-18"
+          }
+        },
+        "spawnToInitializeMs": 2.667541,
+        "spawnToInitializeNs": 2667541
+      }
+    ],
+    "rawLength": 5,
+    "samples": 5,
+    "uniqueCorrectnessCounts": [
+      {
+        "code": "allowed",
+        "count": 5,
+        "dispatchedThisCall": false
+      }
+    ]
+  },
+  "duplicateKeyEvidence": false,
+  "engineVersion": "1.5.4",
+  "environment": {
+    "cpuBrand": "Apple M5",
+    "cpuCount": 10,
+    "hardwareModel": "Mac17,3",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.12.6",
+    "release": "25.5.0",
+    "system": "Darwin"
+  },
+  "evidenceScope": "canonicalized-object",
+  "handshake": {
+    "initialize": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "capabilities": {},
+        "clientInfo": {
+          "name": "liwenjson-pilot-probe",
+          "version": "1"
+        },
+        "protocolVersion": "2025-06-18"
+      }
+    },
+    "initializeReply": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "capabilities": {
+          "logging": {},
+          "prompts": {
+            "listChanged": true
+          },
+          "resources": {
+            "listChanged": true,
+            "subscribe": true
+          },
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "instructions": "canonicalized-object adjudication pilot",
+        "protocolVersion": "2025-06-18",
+        "serverInfo": {
+          "name": "liwenjson-moonmcp-pilot",
+          "version": "1.5.4"
+        }
+      }
+    },
+    "toolsList": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "method": "tools/list"
+    },
+    "toolsListReply": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "tools": [
+          {
+            "_meta": {
+              "fastmcp": {
+                "tags": []
+              }
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "limit": {
+                  "type": "integer"
+                },
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query",
+                "limit"
+              ],
+              "type": "object"
+            },
+            "name": "query_demo",
+            "title": "Query Demo"
+          },
+          {
+            "_meta": {
+              "fastmcp": {
+                "tags": []
+              }
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "ping",
+            "title": "Ping"
+          }
+        ]
+      }
+    }
+  },
+  "host": "moonbitstack/moonmcp",
+  "hostVersion": "0.2.2",
+  "isolatedCases": [
+    {
+      "bindingFailures": 0,
+      "bodies": 1,
+      "code": "allowed",
+      "dispatchedThisCall": true,
+      "forwarded": 1,
+      "name": "normal_authorized",
+      "refused": 0,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "bindingFailures": 0,
+      "bodies": 0,
+      "code": "E070",
+      "dispatchedThisCall": false,
+      "forwarded": 0,
+      "name": "schema_conflict",
+      "refused": 1,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "bindingFailures": 0,
+      "bodies": 0,
+      "code": "HOST_DENIED",
+      "dispatchedThisCall": false,
+      "forwarded": 0,
+      "name": "host_denied",
+      "refused": 1,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "bindingFailures": 0,
+      "bodies": 1,
+      "code": "allowed",
+      "dispatchedThisCall": true,
+      "forwarded": 1,
+      "name": "no_arguments",
+      "refused": 0,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "bindingFailures": 0,
+      "bodies": 0,
+      "code": "E070",
+      "dispatchedThisCall": false,
+      "forwarded": 0,
+      "name": "missing_declaration",
+      "refused": 1,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    }
+  ],
+  "limits": [
+    "moonmcp 0.2.2 exposes parsed canonical arguments to layers and handlers",
+    "raw provider text, duplicate-key history and provider terminal state are unavailable",
+    "moonmcp 0.2.2 exposes no host request-id binding channel; JSON-RPC id matching here is client-side protocol validation only",
+    "the shared checked value is safe only for this sequential pilot",
+    "@env.now() has millisecond resolution and is a wall clock, so sub-millisecond stages may be 0 and clock adjustments are not monotonic",
+    "moonmcp 0.2.2 has no retry path; retry success is null with a 0-of-0 denominator"
+  ],
+  "methodology": {
+    "clientClock": "time.perf_counter_ns(), reported as milliseconds",
+    "coldStartDefinition": "perf_counter_ns immediately before Popen through the matching initialize reply; five fresh processes with no prior request",
+    "e2eDefinition": "immediately before stdin write/flush through the complete matching reply line",
+    "execution": "sequential",
+    "iterationsPerCase": 5,
+    "requestPattern": "write and flush one request, then wait for its matching JSON-RPC id before the next request",
+    "retry": "moonmcp 0.2.2 has no retry path; no retries are attempted or borrowed from DSH",
+    "serverClock": "@env.now() wall-clock milliseconds since Unix epoch",
+    "transport": "newline-delimited JSON-RPC 2.0 over stdio",
+    "warmup": "one warm process; initialize, notifications/initialized, tools/list, then one unmeasured call per case"
+  },
+  "originalTextEvidence": false,
+  "pilotConcurrency": "sequential",
+  "protocolVersion": "2025-06-18",
+  "providerTerminalEvidence": false,
+  "raw": [
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 3,
+      "bodyCountBefore": 2,
+      "case": "normal_authorized",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.093708,
+      "e2eNs": 93708,
+      "iteration": 1,
+      "measured": true,
+      "reply": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":3,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "bindingFailures": 0,
+            "bodies": 3,
+            "bodyCount": 3,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": "MoonBit"
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 7,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 3,
+      "bodyCountBefore": 3,
+      "case": "schema_conflict",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.077541,
+      "e2eNs": 77541,
+      "iteration": 1,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 3,
+            "bodyCount": 3,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "schema_or_intent",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+        },
+        "id": 8,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 8,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": 123
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 8,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 4,
+      "bodyCountBefore": 3,
+      "case": "no_arguments",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.064875,
+      "e2eNs": 64875,
+      "iteration": 1,
+      "measured": true,
+      "reply": {
+        "id": 9,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":4,\"arguments\":{}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {},
+            "bindingFailures": 0,
+            "bodies": 4,
+            "bodyCount": 4,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 9,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "ping"
+        }
+      },
+      "requestId": 9,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 4,
+      "bodyCountBefore": 4,
+      "case": "missing_declaration",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.054708,
+      "e2eNs": 54708,
+      "iteration": 1,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 4,
+            "bodyCount": 4,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "host_declaration",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": null,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+        },
+        "id": 10,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 10,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "unregistered"
+        }
+      },
+      "requestId": 10,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 5,
+      "bodyCountBefore": 4,
+      "case": "normal_authorized",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.071583,
+      "e2eNs": 71583,
+      "iteration": 2,
+      "measured": true,
+      "reply": {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":5,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "bindingFailures": 0,
+            "bodies": 5,
+            "bodyCount": 5,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": "MoonBit"
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 11,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 5,
+      "bodyCountBefore": 5,
+      "case": "schema_conflict",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.0565,
+      "e2eNs": 56500,
+      "iteration": 2,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 5,
+            "bodyCount": 5,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "schema_or_intent",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+        },
+        "id": 12,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 12,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": 123
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 12,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 6,
+      "bodyCountBefore": 5,
+      "case": "no_arguments",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.0615,
+      "e2eNs": 61500,
+      "iteration": 2,
+      "measured": true,
+      "reply": {
+        "id": 13,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":6,\"arguments\":{}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {},
+            "bindingFailures": 0,
+            "bodies": 6,
+            "bodyCount": 6,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 13,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "ping"
+        }
+      },
+      "requestId": 13,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 6,
+      "bodyCountBefore": 6,
+      "case": "missing_declaration",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.049459,
+      "e2eNs": 49459,
+      "iteration": 2,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 6,
+            "bodyCount": 6,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "host_declaration",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": null,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+        },
+        "id": 14,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 14,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "unregistered"
+        }
+      },
+      "requestId": 14,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 7,
+      "bodyCountBefore": 6,
+      "case": "normal_authorized",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.06475,
+      "e2eNs": 64750,
+      "iteration": 3,
+      "measured": true,
+      "reply": {
+        "id": 15,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":7,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "bindingFailures": 0,
+            "bodies": 7,
+            "bodyCount": 7,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 15,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": "MoonBit"
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 15,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 7,
+      "bodyCountBefore": 7,
+      "case": "schema_conflict",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.051334,
+      "e2eNs": 51334,
+      "iteration": 3,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 7,
+            "bodyCount": 7,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "schema_or_intent",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+        },
+        "id": 16,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 16,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": 123
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 16,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 8,
+      "bodyCountBefore": 7,
+      "case": "no_arguments",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.051625,
+      "e2eNs": 51625,
+      "iteration": 3,
+      "measured": true,
+      "reply": {
+        "id": 17,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":8,\"arguments\":{}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {},
+            "bindingFailures": 0,
+            "bodies": 8,
+            "bodyCount": 8,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 17,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "ping"
+        }
+      },
+      "requestId": 17,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 8,
+      "bodyCountBefore": 8,
+      "case": "missing_declaration",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.045083,
+      "e2eNs": 45083,
+      "iteration": 3,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 8,
+            "bodyCount": 8,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "host_declaration",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": null,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+        },
+        "id": 18,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 18,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "unregistered"
+        }
+      },
+      "requestId": 18,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 9,
+      "bodyCountBefore": 8,
+      "case": "normal_authorized",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.057083,
+      "e2eNs": 57083,
+      "iteration": 4,
+      "measured": true,
+      "reply": {
+        "id": 19,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":9,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "bindingFailures": 0,
+            "bodies": 9,
+            "bodyCount": 9,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 19,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": "MoonBit"
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 19,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 9,
+      "bodyCountBefore": 9,
+      "case": "schema_conflict",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.049958,
+      "e2eNs": 49958,
+      "iteration": 4,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 9,
+            "bodyCount": 9,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "schema_or_intent",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+        },
+        "id": 20,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 20,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": 123
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 20,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 10,
+      "bodyCountBefore": 9,
+      "case": "no_arguments",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.052875,
+      "e2eNs": 52875,
+      "iteration": 4,
+      "measured": true,
+      "reply": {
+        "id": 21,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":10,\"arguments\":{}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {},
+            "bindingFailures": 0,
+            "bodies": 10,
+            "bodyCount": 10,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 21,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "ping"
+        }
+      },
+      "requestId": 21,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 10,
+      "bodyCountBefore": 10,
+      "case": "missing_declaration",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.068542,
+      "e2eNs": 68542,
+      "iteration": 4,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 10,
+            "bodyCount": 10,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "host_declaration",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": null,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+        },
+        "id": 22,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 22,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "unregistered"
+        }
+      },
+      "requestId": 22,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 11,
+      "bodyCountBefore": 10,
+      "case": "normal_authorized",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.085875,
+      "e2eNs": 85875,
+      "iteration": 5,
+      "measured": true,
+      "reply": {
+        "id": 23,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":11,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "bindingFailures": 0,
+            "bodies": 11,
+            "bodyCount": 11,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 23,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": "MoonBit"
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 23,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 11,
+      "bodyCountBefore": 11,
+      "case": "schema_conflict",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.063875,
+      "e2eNs": 63875,
+      "iteration": 5,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 11,
+            "bodyCount": 11,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "schema_or_intent",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+        },
+        "id": 24,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 24,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "limit": 10,
+            "query": 123
+          },
+          "name": "query_demo"
+        }
+      },
+      "requestId": 24,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    },
+    {
+      "autoRetry": null,
+      "bindingFailures": 0,
+      "bodyCountAfter": 12,
+      "bodyCountBefore": 11,
+      "case": "no_arguments",
+      "code": "allowed",
+      "correct": true,
+      "dispatchIncrement": 1,
+      "dispatchedThisCall": true,
+      "e2eMs": 0.056625,
+      "e2eNs": 56625,
+      "iteration": 5,
+      "measured": true,
+      "reply": {
+        "id": 25,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "{\"dispatched\":true,\"bodyCount\":12,\"arguments\":{}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "arguments": {},
+            "bindingFailures": 0,
+            "bodies": 12,
+            "bodyCount": 12,
+            "dispatched": true,
+            "dispatchedThisCall": true,
+            "evidenceScope": "canonicalized-object",
+            "timingsMs": {
+              "authMs": 0,
+              "bodyMs": 0,
+              "dispatchMs": 0,
+              "extractDeclarationMs": 0,
+              "gateMs": 0,
+              "handlerBindingMs": 0,
+              "postNextBindingMs": 0,
+              "preNextBindingMs": 0
+            }
+          }
+        }
+      },
+      "request": {
+        "id": 25,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "ping"
+        }
+      },
+      "requestId": 25,
+      "timingsMs": {
+        "authMs": 0,
+        "bodyMs": 0,
+        "dispatchMs": 0,
+        "extractDeclarationMs": 0,
+        "gateMs": 0,
+        "handlerBindingMs": 0,
+        "postNextBindingMs": 0,
+        "preNextBindingMs": 0
+      }
+    },
+    {
+      "autoRetry": false,
+      "bindingFailures": 0,
+      "bodyCountAfter": 12,
+      "bodyCountBefore": 12,
+      "case": "missing_declaration",
+      "code": "E070",
+      "correct": true,
+      "dispatchIncrement": 0,
+      "dispatchedThisCall": false,
+      "e2eMs": 0.044625,
+      "e2eNs": 44625,
+      "iteration": 5,
+      "measured": true,
+      "reply": {
+        "error": {
+          "code": -32000,
+          "data": {
+            "autoRetry": false,
+            "bindingFailures": 0,
+            "bodies": 12,
+            "bodyCount": 12,
+            "code": "E070",
+            "dispatchedThisCall": false,
+            "evidenceScope": "canonicalized-object",
+            "refusalKind": "host_declaration",
+            "timingsMs": {
+              "authMs": null,
+              "bodyMs": null,
+              "dispatchMs": null,
+              "extractDeclarationMs": 0,
+              "gateMs": null,
+              "handlerBindingMs": null,
+              "postNextBindingMs": null,
+              "preNextBindingMs": null
+            }
+          },
+          "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+        },
+        "id": 26,
+        "jsonrpc": "2.0"
+      },
+      "request": {
+        "id": 26,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "unregistered"
+        }
+      },
+      "requestId": 26,
+      "timingsMs": {
+        "authMs": null,
+        "bodyMs": null,
+        "dispatchMs": null,
+        "extractDeclarationMs": 0,
+        "gateMs": null,
+        "handlerBindingMs": null,
+        "postNextBindingMs": null,
+        "preNextBindingMs": null
+      }
+    }
+  ],
+  "requestIdBindingEvidence": false,
+  "retrySupport": {
+    "success": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+    },
+    "supported": false
+  },
+  "sampleSize": {
+    "coldStartProcesses": 5,
+    "measuredCaseCalls": 20,
+    "perCaseIterations": 5,
+    "warmupCaseCalls": 4
+  },
+  "schema": "liwenjson.moonmcp-evidence.v1",
+  "stdioJsonOnly": true,
+  "tools": [
+    "query_demo",
+    "ping"
+  ],
+  "versions": {
+    "engine": "1.5.4",
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "moonc": "v1.0.0-rc1+3c0520448 (2026-11-26)",
+    "moonmcp": "0.2.2"
+  },
+  "warmup": {
+    "bodyCountAfterWarmup": 2,
+    "correct": 4,
+    "executed": 4,
+    "latencyMs": {
+      "authMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      },
+      "bodyMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      },
+      "clientE2EMs": {
+        "max": 0.105292,
+        "mean": 0.08105224999999999,
+        "median": 0.0819165,
+        "min": 0.055084,
+        "samples": 4
+      },
+      "dispatchMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      },
+      "extractDeclarationMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 4
+      },
+      "gateMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0,
+        "min": 0,
+        "samples": 3
+      },
+      "handlerBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      },
+      "postNextBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      },
+      "preNextBindingMs": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0,
+        "samples": 2
+      }
+    },
+    "rates": {
+      "authorizationAcceptance": {
+        "denominator": 2,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "bindingFailure": {
+        "denominator": 4,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "bodyExecution": {
+        "denominator": 2,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "correctness": {
+        "denominator": 4,
+        "numerator": 4,
+        "value": 1.0
+      },
+      "dispatch": {
+        "denominator": 2,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "error": {
+        "denominator": 4,
+        "numerator": 2,
+        "value": 0.5
+      },
+      "failure": {
+        "denominator": 4,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "gateAcceptance": {
+        "denominator": 3,
+        "numerator": 2,
+        "value": 0.6666666666666666
+      },
+      "handlerBinding": {
+        "denominator": 2,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "refusal": {
+        "denominator": 2,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "retrySuccess": {
+        "denominator": 0,
+        "numerator": 0,
+        "value": null
+      }
+    },
+    "raw": [
+      {
+        "autoRetry": null,
+        "bindingFailures": 0,
+        "bodyCountAfter": 1,
+        "bodyCountBefore": 0,
+        "case": "normal_authorized",
+        "code": "allowed",
+        "correct": true,
+        "dispatchIncrement": 1,
+        "dispatchedThisCall": true,
+        "e2eMs": 0.105292,
+        "e2eNs": 105292,
+        "iteration": 0,
+        "measured": false,
+        "reply": {
+          "id": 3,
+          "jsonrpc": "2.0",
+          "result": {
+            "content": [
+              {
+                "text": "{\"dispatched\":true,\"bodyCount\":1,\"arguments\":{\"limit\":10,\"query\":\"MoonBit\"}}",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "structuredContent": {
+              "arguments": {
+                "limit": 10,
+                "query": "MoonBit"
+              },
+              "bindingFailures": 0,
+              "bodies": 1,
+              "bodyCount": 1,
+              "dispatched": true,
+              "dispatchedThisCall": true,
+              "evidenceScope": "canonicalized-object",
+              "timingsMs": {
+                "authMs": 0,
+                "bodyMs": 0,
+                "dispatchMs": 0,
+                "extractDeclarationMs": 0,
+                "gateMs": 0,
+                "handlerBindingMs": 0,
+                "postNextBindingMs": 0,
+                "preNextBindingMs": 0
+              }
+            }
+          }
+        },
+        "request": {
+          "id": 3,
+          "jsonrpc": "2.0",
+          "method": "tools/call",
+          "params": {
+            "arguments": {
+              "limit": 10,
+              "query": "MoonBit"
+            },
+            "name": "query_demo"
+          }
+        },
+        "requestId": 3,
+        "timingsMs": {
+          "authMs": 0,
+          "bodyMs": 0,
+          "dispatchMs": 0,
+          "extractDeclarationMs": 0,
+          "gateMs": 0,
+          "handlerBindingMs": 0,
+          "postNextBindingMs": 0,
+          "preNextBindingMs": 0
+        }
+      },
+      {
+        "autoRetry": false,
+        "bindingFailures": 0,
+        "bodyCountAfter": 1,
+        "bodyCountBefore": 1,
+        "case": "schema_conflict",
+        "code": "E070",
+        "correct": true,
+        "dispatchIncrement": 0,
+        "dispatchedThisCall": false,
+        "e2eMs": 0.075583,
+        "e2eNs": 75583,
+        "iteration": 0,
+        "measured": false,
+        "reply": {
+          "error": {
+            "code": -32000,
+            "data": {
+              "autoRetry": false,
+              "bindingFailures": 0,
+              "bodies": 1,
+              "bodyCount": 1,
+              "code": "E070",
+              "dispatchedThisCall": false,
+              "evidenceScope": "canonicalized-object",
+              "refusalKind": "schema_or_intent",
+              "timingsMs": {
+                "authMs": null,
+                "bodyMs": null,
+                "dispatchMs": null,
+                "extractDeclarationMs": 0,
+                "gateMs": 0,
+                "handlerBindingMs": null,
+                "postNextBindingMs": null,
+                "preNextBindingMs": null
+              }
+            },
+            "message": "LIWENJSON refused the output (E070 invalid: the value does not satisfy the declared skeleton: 1/2 declared members; mismatch query (expected string, got number)).\nThe JSON is valid but conflicts with the declared fields; do not retry automatically or change the intended action. Ask the host or user to resolve it."
+          },
+          "id": 4,
+          "jsonrpc": "2.0"
+        },
+        "request": {
+          "id": 4,
+          "jsonrpc": "2.0",
+          "method": "tools/call",
+          "params": {
+            "arguments": {
+              "limit": 10,
+              "query": 123
+            },
+            "name": "query_demo"
+          }
+        },
+        "requestId": 4,
+        "timingsMs": {
+          "authMs": null,
+          "bodyMs": null,
+          "dispatchMs": null,
+          "extractDeclarationMs": 0,
+          "gateMs": 0,
+          "handlerBindingMs": null,
+          "postNextBindingMs": null,
+          "preNextBindingMs": null
+        }
+      },
+      {
+        "autoRetry": null,
+        "bindingFailures": 0,
+        "bodyCountAfter": 2,
+        "bodyCountBefore": 1,
+        "case": "no_arguments",
+        "code": "allowed",
+        "correct": true,
+        "dispatchIncrement": 1,
+        "dispatchedThisCall": true,
+        "e2eMs": 0.08825,
+        "e2eNs": 88250,
+        "iteration": 0,
+        "measured": false,
+        "reply": {
+          "id": 5,
+          "jsonrpc": "2.0",
+          "result": {
+            "content": [
+              {
+                "text": "{\"dispatched\":true,\"bodyCount\":2,\"arguments\":{}}",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "structuredContent": {
+              "arguments": {},
+              "bindingFailures": 0,
+              "bodies": 2,
+              "bodyCount": 2,
+              "dispatched": true,
+              "dispatchedThisCall": true,
+              "evidenceScope": "canonicalized-object",
+              "timingsMs": {
+                "authMs": 0,
+                "bodyMs": 0,
+                "dispatchMs": 0,
+                "extractDeclarationMs": 0,
+                "gateMs": 0,
+                "handlerBindingMs": 0,
+                "postNextBindingMs": 0,
+                "preNextBindingMs": 0
+              }
+            }
+          }
+        },
+        "request": {
+          "id": 5,
+          "jsonrpc": "2.0",
+          "method": "tools/call",
+          "params": {
+            "arguments": {},
+            "name": "ping"
+          }
+        },
+        "requestId": 5,
+        "timingsMs": {
+          "authMs": 0,
+          "bodyMs": 0,
+          "dispatchMs": 0,
+          "extractDeclarationMs": 0,
+          "gateMs": 0,
+          "handlerBindingMs": 0,
+          "postNextBindingMs": 0,
+          "preNextBindingMs": 0
+        }
+      },
+      {
+        "autoRetry": false,
+        "bindingFailures": 0,
+        "bodyCountAfter": 2,
+        "bodyCountBefore": 2,
+        "case": "missing_declaration",
+        "code": "E070",
+        "correct": true,
+        "dispatchIncrement": 0,
+        "dispatchedThisCall": false,
+        "e2eMs": 0.055084,
+        "e2eNs": 55084,
+        "iteration": 0,
+        "measured": false,
+        "reply": {
+          "error": {
+            "code": -32000,
+            "data": {
+              "autoRetry": false,
+              "bindingFailures": 0,
+              "bodies": 2,
+              "bodyCount": 2,
+              "code": "E070",
+              "dispatchedThisCall": false,
+              "evidenceScope": "canonicalized-object",
+              "refusalKind": "host_declaration",
+              "timingsMs": {
+                "authMs": null,
+                "bodyMs": null,
+                "dispatchMs": null,
+                "extractDeclarationMs": 0,
+                "gateMs": null,
+                "handlerBindingMs": null,
+                "postNextBindingMs": null,
+                "preNextBindingMs": null
+              }
+            },
+            "message": "tool declaration is missing or unsupported; fix the host registry, not the arguments"
+          },
+          "id": 6,
+          "jsonrpc": "2.0"
+        },
+        "request": {
+          "id": 6,
+          "jsonrpc": "2.0",
+          "method": "tools/call",
+          "params": {
+            "arguments": {},
+            "name": "unregistered"
+          }
+        },
+        "requestId": 6,
+        "timingsMs": {
+          "authMs": null,
+          "bodyMs": null,
+          "dispatchMs": null,
+          "extractDeclarationMs": 0,
+          "gateMs": null,
+          "handlerBindingMs": null,
+          "postNextBindingMs": null,
+          "preNextBindingMs": null
+        }
+      }
+    ],
+    "rawLength": 4,
+    "samples": 4,
+    "uniqueCorrectnessCounts": [
+      {
+        "code": "E070",
+        "count": 2,
+        "dispatchedThisCall": false
+      },
+      {
+        "code": "allowed",
+        "count": 2,
+        "dispatchedThisCall": true
+      }
+    ]
+  }
+}

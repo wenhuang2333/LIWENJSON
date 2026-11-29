@@ -42,7 +42,36 @@ test "a refusal produces a structured hint" {
   assert_true(p.contains("R006 InsertComma"), msg=p)
   assert_true(p.contains("Ambiguity: adjacent_strings"), msg=p)
   assert_true(p.contains("Re-emit the arguments"), msg=p)
-  assert_true(p.contains("^"), msg=p)
+  assert_true(p.contains("Context:") == false, msg=p)
+  assert_true(p.contains("^") == false, msg=p)
+  let diagnostic = hint.to_diagnostic_prompt()
+  assert_true(diagnostic.contains("Context: [\"a\" \"b\"]"), msg=diagnostic)
+  assert_true(diagnostic.contains("^"), msg=diagnostic)
+}
+
+///|
+test "model feedback never echoes argument secrets; diagnostics are explicit" {
+  let input = "{\"token\":\"top-secret\",\"path\":\"/tmp/x"
+  let hint = try {
+    ignore(repair(input, options=Options::for_execution()))
+    None
+  } catch {
+    e => RetryHint::of_error(e, input~, radius=80)
+  }
+  match hint {
+    Some(h) => {
+      assert_true(h.context.contains("top-secret"), msg=h.context)
+      assert_true(
+        h.to_prompt().contains("top-secret") == false,
+        msg=h.to_prompt(),
+      )
+      assert_true(
+        h.to_diagnostic_prompt().contains("top-secret"),
+        msg=h.to_diagnostic_prompt(),
+      )
+    }
+    None => assert_true(false, msg="expected a hint")
+  }
 }
 
 ///|

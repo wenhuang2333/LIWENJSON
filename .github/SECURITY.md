@@ -28,6 +28,9 @@ or damaged input can make the parser do, not about authentication.
   byte-level parses) and the nightly to 100 000. Every generator is seeded, so
   a failure is reproducible from the printed bytes. The claim is a strong
   empirical one, and it is bounded by the budget that was actually run.
+  The million-case native configuration also covers malformed UTF-16: strict
+  validation rejects lone surrogates before the core lexer can abort, and the
+  `skip_prose` fallback has a dedicated regression.
 - **Bounded work.** `max_depth`, `max_input_len` and `max_token_len` cap nesting,
   total input and single-token size; exceeding them raises `E020`/`E021`/`E022`
   instead of allocating without limit. The record list is capped at 10 000
@@ -54,9 +57,11 @@ or damaged input can make the parser do, not about authentication.
 - **Repair messages use fixed English templates.** They never interpolate input
   text. Schema diagnostics and retry prompts can contain user-provided names or
   input excerpts; escape them for the destination when writing logs or HTML.
-- **No third-party runtime dependencies.** The only dependency is the MoonBit
-  standard library. `jsonrepair` and `json-repair` are used exclusively as
-  out-of-process test oracles and are never linked into the product.
+- **No third-party runtime dependencies in the engine or CLI.** They link only
+  the MoonBit standard library. The optional moonmcp pilot pins
+  `moonbitstack/moonmcp@0.2.2`; it is an external-host example, not engine code.
+  `jsonrepair` and `json-repair` are used exclusively as out-of-process test
+  oracles and are never linked into the product.
 
 ## The MCP server
 

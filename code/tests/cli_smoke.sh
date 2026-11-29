@@ -398,6 +398,24 @@ check "for-execution accepts uniquely" 0 '{"a":1}' "" -- --for-execution
 # --retry-hint writes a re-ask prompt to stderr and keeps the exit code.
 STDIN='["a" "b"]'
 check "retry-hint prompt" 5 "" "Re-emit the arguments as valid JSON" -- --for-execution --retry-hint
+STDIN='{"token":"top-secret","path":"/tmp/x'
+check_has "retry-hint diagnostic opt-in" 5 "/tmp/x" err -- --for-execution --retry-hint-context
+STDIN='["a" "secret"]'
+out="$(printf '%s' "$STDIN" | "$BIN" --for-execution --retry-hint 2>"$TMP/err")"
+rc=$?
+if [ "$rc" = 5 ] && ! grep -qF 'secret' "$TMP/err" && ! grep -qF 'Context:' "$TMP/err"; then
+  pass=$((pass + 1)); printf 'ok   %-34s rc=%s\n' "retry-hint omits raw context" "$rc"
+else
+  fail=$((fail + 1)); printf 'FAIL %-34s rc=%s\n     %s\n' "retry-hint omits raw context" "$rc" "$(cat "$TMP/err")"
+fi
+STDIN='["a" "secret"]'
+out="$(printf '%s' "$STDIN" | "$BIN" --for-execution 2>"$TMP/err")"
+rc=$?
+if [ "$rc" = 5 ] && grep -qF 'secret' "$TMP/err"; then
+  pass=$((pass + 1)); printf 'ok   %-34s rc=%s\n' "default diagnostic keeps snippet" "$rc"
+else
+  fail=$((fail + 1)); printf 'FAIL %-34s rc=%s\n     %s\n' "default diagnostic keeps snippet" "$rc" "$(cat "$TMP/err")"
+fi
 
 # --chunk feeds the same document in byte sized pieces.
 out="$(printf '%s' '{"a":[1,2,{"b":"x"}]}' | "$BIN" --chunk 1)"
@@ -753,7 +771,10 @@ else
 fi
 mcp_init="$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}' | "$BIN" mcp)"
 if printf '%s' "$mcp_init" | grep -qF '"name":"liwenjson"' \
-   && printf '%s' "$mcp_init" | grep -qF '"instructions"'; then
+   && printf '%s' "$mcp_init" | grep -qF '"instructions"' \
+   && printf '%s' "$mcp_init" | grep -qF 'business authorization' \
+   && printf '%s' "$mcp_init" | grep -qF 'auto_retry' \
+   && ! printf '%s' "$mcp_init" | grep -qF 'safe to execute'; then
   pass=$((pass + 1)); printf 'ok   %-34s\n' "mcp initialize"
 else
   fail=$((fail + 1)); printf 'FAIL %-34s\n     %s\n' "mcp initialize" "$mcp_init"

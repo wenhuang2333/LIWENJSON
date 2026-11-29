@@ -104,8 +104,10 @@ def main() -> int:
         reason = hook.get("permissionDecisionReason", "")
         if "refused" not in reason.lower():
             problems.append(f"the deny reason does not say it refused: {reason[:120]!r}")
-        if "Re-emit" not in reason:
-            problems.append("the deny reason does not carry the retry prompt")
+        if "E070" not in reason or "do not retry automatically" not in reason:
+            problems.append(
+                "the schema denial does not carry its stable code and no-retry policy"
+            )
     except json.JSONDecodeError:
         problems.append(f"the deny payload is not JSON: {out[:200]!r}")
 
@@ -257,7 +259,7 @@ def main() -> int:
                 f"({len(again['hooks']['PreToolUse'])} present)"
             )
 
-    print("deny payload   -> denied, with the retry prompt")
+    print("deny payload   -> denied, with the gate reason")
     print("allow payload  -> allowed")
     print("undeclared     -> not gated")
     print("broken gate    -> exit 2 (blocks)")

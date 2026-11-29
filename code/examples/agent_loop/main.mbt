@@ -67,6 +67,15 @@ fn heal(tool : Tool, script : Script, max_attempts : Int32) -> Outcome {
       }
     }
     println("refused : " + plan.decision.label())
+    if !plan.refusal_kind.auto_retryable() {
+      println(
+        "stop    : automatic retry is disabled for " + plan.refusal_kind.name(),
+      )
+      println(
+        "\nresult  : no value executed; host review is required after 1 attempt(s)",
+      )
+      return GaveUp(1)
+    }
     println("retry   :")
     for line in plan.prompt().split("\n") {
       println("  " + line.to_owned())

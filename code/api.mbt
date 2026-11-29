@@ -562,6 +562,9 @@ pub fn parse(
 /// the validation used by the test suite to prove that every repaired output
 /// is legal JSON; it performs no repair of its own.
 pub fn is_valid_json(text : String) -> Bool {
+  if !is_well_formed_unicode(text) {
+    return false
+  }
   try {
     ignore(@json.parse(text))
     true

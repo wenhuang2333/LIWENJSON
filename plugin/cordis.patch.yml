@@ -1,0 +1,41 @@
+# LIWENJSON gate — bundle patch layer.
+#
+# Row ids are prefixed `liwenjson-` so they never collide with an upstream row.
+# The module specifier is the bare package name; the loader resolves `index.js`
+# from it. Every row is added through `insert:` — a bare `- id:` would patch an
+# upstream entry and mount nothing while looking installed.
+- insert:
+    - id: liwenjson-gate
+      name: liwenjson-dsh
+      config:
+        # Master switch. false removes the guard and the evidence listener:
+        # no policy, no log, no overhead.
+        enabled: true
+        # Engine decision preset: permissive | interactive | execution | agent | strict
+        profile: agent
+        # shadow: record what would happen, allow every call.
+        # enforce: deny according to the policies below.
+        enforcement: enforce
+        # original-first: judge the model's recorded tool/call text when available.
+        # original-only: never fall back to parsed arguments.
+        # arguments: judge the parsed/re-serialized arguments.
+        inputSource: original-first
+        # canonicalize | deny | allow-unverified — deny/allow-unverified override
+        # onUnverifiable for missing original text in enforce mode.
+        onOriginalMissing: canonicalize
+        # required | when-available | disabled
+        schemaPolicy: required
+        # deny | allow-with-warning (when schemaPolicy is when-available)
+        onMissingSchema: deny
+        # deny | allow-with-warning — missing original, oversized input, etc.
+        onUnverifiable: deny
+        # deny | allow — the gate itself threw or the engine is unavailable.
+        onEngineError: deny
+        # Explicit bypass list. Empty by default: no built-in tool names are guessed.
+        skipTools: []
+        # "" = ctx.logger only; a path = JSONL decisions. A leading ~ is expanded.
+        logPath: ""
+        # off | summary | full (full adds a redacted, bounded argument excerpt).
+        logLevel: summary
+        logMaxBytes: 1048576
+        maxInputBytes: 1048576

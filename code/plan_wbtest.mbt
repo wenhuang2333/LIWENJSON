@@ -127,7 +127,13 @@ test "a skeleton turns a valid document into a refusal" {
   assert_eq(plan.schema_satisfied, 1)
   assert_eq(plan.schema_missing, ["limit"])
   assert_eq(plan.is_executable(), false)
+  assert_true(plan.prompt().contains("E070"), msg=plan.prompt())
   assert_true(plan.prompt().contains("limit"), msg=plan.prompt())
+  assert_true(
+    plan.prompt().contains("do not retry automatically"),
+    msg=plan.prompt(),
+  )
+  assert_false(plan.prompt().contains("MoonBit"), msg=plan.prompt())
   // With the member present the same input is executable.
   let ok = analyze("{\"query\":\"MoonBit\",\"limit\":10}", schema~)
   assert_eq(ok.decision.name(), "safe")

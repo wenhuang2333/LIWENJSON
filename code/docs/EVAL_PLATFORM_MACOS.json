@@ -1,0 +1,16 @@
+{
+  "evidenceType": "local-dirty-harness",
+  "platform": "darwin",
+  "machine": "arm64",
+  "osRelease": "25.5.0",
+  "releaseTag": "v1.5.4",
+  "releaseCommit": "cb36f74f7251a00f202fbcc9de003e2da6ac3797",
+  "verificationCommit": "8583154f5005a4bfa4a14ebddab8ff746b67a90d",
+  "verificationWorktreeDirty": true,
+  "version": "liwenjson 1.5.4",
+  "installedBinary": "/private/tmp/liwenjson-platform.rp4HuR/bin/liwenjson",
+  "sha256": "ebf31436d2f6edb005e6ccd44e79896f36c8d05be8ad00e1bc0ea73e71001c07",
+  "protocolAndMcpConformance": true,
+  "fourMcpToolsAndStructuredContent": true,
+  "stdoutJsonOnly": true
+}

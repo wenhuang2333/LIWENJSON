@@ -147,6 +147,25 @@ fn is_low_surrogate(u : UInt16) -> Bool {
 }
 
 ///|
+fn is_well_formed_unicode(s : String) -> Bool {
+  let mut i = 0
+  while i < s.length() {
+    if is_high_surrogate(s.at(i)) {
+      if i + 1 >= s.length() || !is_low_surrogate(s.at(i + 1)) {
+        return false
+      }
+      i = i + 2
+    } else {
+      if is_low_surrogate(s.at(i)) {
+        return false
+      }
+      i = i + 1
+    }
+  }
+  true
+}
+
+///|
 /// ASCII lowercase copy of `s` (used for case-insensitive literal matching).
 fn ascii_lower(s : String) -> String {
   let sb = StringBuilder()

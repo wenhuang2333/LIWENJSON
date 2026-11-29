@@ -19,7 +19,9 @@ unchanged from `1.5.3`: the only source change replaces the removed
 `Map::capacity` in the container-close shrink step with an entry-count rule,
 so a one-key object keeps its small map and a large object is not copied.
 
-## 1.5.3: the digits you sent are the digits the gate judged
+## Historical 1.5.3: the digits you sent are the digits the gate judged
+
+> Historical release evidence from 2026-11-23; not the current 1.5.4 baseline.
 
 `1.5.3` is about what a *host* does to a number before the gate ever sees
 it. `1.5.2` enforced the published contract; `1.5.3` keeps the value's original
@@ -423,7 +425,7 @@ schema exists to prevent.
 
 | Tool | Title | Answers |
 | --- | --- | --- |
-| `liwenjson_gate` | Gate: may I execute this? | May this output be executed? `decision`, `executable`, `exactness`, ambiguity, schema satisfaction, `value`, `retry` |
+| `liwenjson_gate` | Gate: do these arguments pass? | Do the arguments pass the current JSON and supplied declaration checks? Returns `decision`, `executable`, `exactness`, ambiguity, schema satisfaction, checked `value`, and `retry`; host authorization and dispatch binding remain separate. |
 | `liwenjson_repair` | Repair malformed JSON | What is the repaired document, and what was changed? |
 | `liwenjson_validate` | Validate without repairing | Is this legal JSON, and does it satisfy the declaration? |
 | `liwenjson_readiness` | When do fields become final? | At which input fraction is each declared field final? |
@@ -606,8 +608,6 @@ decision=lossy_repair executable=false exactness=lossy
 error=E010 E010 StrictViolation at 1:25 (offset 24): R010 CloseString: exactness lossy exceeds max_loss cosmetic
 retry (send this back to the model): LIWENJSON refused the arguments: E010 R010 CloseString at line 1 column 25 (offset 24).
 Reason: exactness lossy exceeds max_loss cosmetic
-Context: {"query":"weather in Par
-                                 ^
 Re-emit the arguments as valid JSON with exactly one reading.
 ```
 
@@ -632,7 +632,7 @@ Response, decoded from `result.structuredContent` (the payload once;
   },
   "retry": {
     "code": "E010",
-    "prompt": "LIWENJSON refused the arguments: E010 R010 CloseString at line 1 column 25 (offset 24).\nReason: exactness lossy exceeds max_loss cosmetic\nContext: {\"query\":\"weather in Par\n                                 ^\nRe-emit the arguments as valid JSON with exactly one reading."
+    "prompt": "LIWENJSON refused the arguments: E010 R010 CloseString at line 1 column 25 (offset 24).\nReason: exactness lossy exceeds max_loss cosmetic\nRe-emit the arguments as valid JSON with exactly one reading."
   },
   "value": null,
   "text": ""
@@ -644,8 +644,6 @@ Response, decoded from `result.structuredContent` (the payload once;
 ```text
 LIWENJSON refused the arguments: E010 R010 CloseString at line 1 column 25 (offset 24).
 Reason: exactness lossy exceeds max_loss cosmetic
-Context: {"query":"weather in Par
-                                 ^
 Re-emit the arguments as valid JSON with exactly one reading.
 ```
 
@@ -659,7 +657,7 @@ is the one that may execute:
 ```json
 {
   "decision": "safe",
-  "label": "SAFE TO EXECUTE",
+  "label": "JSON/SCHEMA POLICY PASSED",
   "exactness": "exact",
   "executable": true,
   "execution": "allowed",
@@ -672,10 +670,7 @@ is the one that may execute:
 }
 ```
 
-The loop is the whole interface: execute only when `executable` is `true`;
-otherwise send `retry.prompt` back and try the re-emitted arguments. A
-conforming host applies the same rule to every tool call, not just to the ones
-where the model remembered to ask.
+The loop is the whole interface: execute only when `executable` is `true` and the host independently authorizes the call; otherwise send `retry.prompt` back and retry only when `retry.auto_retry` is true. A conforming host binds the checked value to the actual dispatched arguments and applies the same rule to every tool call, not just to the ones where the model remembered to ask.
 
 ## JSON-RPC error codes
 

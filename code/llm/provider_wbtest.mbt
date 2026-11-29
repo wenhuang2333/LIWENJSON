@@ -77,6 +77,7 @@ test "TC-END-02: a filtered Chat Completions call is not executable" {
   assert_eq(views.length(), 1)
   assert_eq(views[0].end.name(), "refused")
   assert_eq(views[0].end.is_executable(), false)
+  assert_eq(views[0].is_executable(), false)
   // The arguments that did arrive are still readable: the caller can show what
   // the model had said.
   assert_eq(
@@ -94,6 +95,7 @@ test "TC-END-03: an Anthropic refusal is not executable either" {
   assert_eq(views.length(), 1)
   assert_eq(views[0].end.name(), "refused")
   assert_eq(views[0].end.is_executable(), false)
+  assert_eq(views[0].is_executable(), false)
 }
 
 ///|
@@ -166,6 +168,7 @@ test "TC-RESP-01: a Responses tool call is read from its own events" {
   // arguments.
   assert_eq(views[0].snapshot.value.unwrap().stringify(), "{\"mode\":\"read\"}")
   assert_eq(views[0].end.is_normal(), true)
+  assert_eq(views[0].is_executable(), true)
 }
 
 ///|
@@ -178,6 +181,7 @@ test "TC-RESP-02: a truncated Responses call is lossy and not executable" {
   assert_eq(views.length(), 1)
   assert_eq(views[0].end.name(), "max_tokens")
   assert_eq(views[0].end.is_executable(), false)
+  assert_eq(views[0].is_executable(), false)
   assert_eq(views[0].exactness.name(), "lossy")
 }
 

@@ -78,32 +78,80 @@ class IntegrationExamplesTests(unittest.TestCase):
         cls.blocks = PYTHON_BLOCK.findall(cls.path.read_text(encoding="utf-8"))
 
     def test_execution_pattern_returns_values_and_stops_unsafe_retries(self) -> None:
-        source = next(block for block in self.blocks if 'plan = jm.analyze(model_text' in block)
+        source = next(block for block in self.blocks
+                      if 'plan = jm.analyze(' in block and 'original_text' in block)
         wrapped = "def run():\n" + "".join("    " + line + "\n" for line in source.splitlines())
         with Client() as client:
-            namespace = dict(jm=client, tool={"inputSchema": {"type": "object"}},
-                             execute=lambda value: ("execute", value),
-                             retry_with=lambda prompt: "retry", refuse=lambda prompt: "refuse")
+            executed = []
+            namespace = dict(
+                jm=client,
+                tool_name="f",
+                dispatch_text='{"a":1}',
+                TRUSTED_TOOLS={"f": {"inputSchema": {"type": "object"}}},
+                authorize=lambda name, value: True,
+                execute=lambda name, text: executed.append((name, text)),
+                retry_with=lambda prompt: "retry",
+                refuse=lambda prompt: "refuse",
+                refuse_host=lambda prompt: "refuse-host",
+            )
             exec(compile(wrapped, str(self.path), "exec"), namespace)
             namespace["model_text"] = '{"a":1}'
+            namespace["original_text"] = namespace["model_text"]
             self.assertIsNone(namespace["run"]())
+            self.assertEqual(executed, [("f", '{"a":1}')])
+
+            executed.clear()
             namespace["model_text"] = '{"a":1'
+            namespace["original_text"] = namespace["model_text"]
             self.assertEqual(namespace["run"](), "retry")
+            self.assertEqual(executed, [])
+
             namespace["model_text"] = '{"a":1e400}'
+            namespace["original_text"] = namespace["model_text"]
             self.assertEqual(namespace["run"](), "refuse")
+            self.assertEqual(executed, [])
+
+            namespace["model_text"] = '{"a":1}'
+            namespace["original_text"] = namespace["model_text"]
+            namespace["authorize"] = lambda name, value: False
+            self.assertEqual(namespace["run"](), "refuse-host")
+            self.assertEqual(executed, [])
+
+            namespace["authorize"] = lambda name, value: True
+            namespace["dispatch_text"] = '{"a":2}'
+            self.assertEqual(namespace["run"](), "refuse-host")
+            self.assertEqual(executed, [])
 
     def test_host_gate_example_executes_the_approved_value(self) -> None:
         source = next(block for block in self.blocks if "def gate(tool_name:" in block)
         captured = []
-        namespace = dict(ToolArgumentsRefused=ValueError,
-                         call=SimpleNamespace(name="f", arguments_text='{"a":1}'),
-                         TOOLS={"f": {"inputSchema": {"type": "object"}}},
-                         execute=lambda name, value: captured.append((name, value)))
+        authorized = [True]
+
+        class HostDenied(Exception):
+            pass
+
+        tools = {"f": {"inputSchema": {"type": "object"}}}
+        namespace = dict(
+            ToolArgumentsRefused=ValueError,
+            HostDenied=HostDenied,
+            load_registered_tools=lambda: tools,
+            authorize=lambda name, value: authorized[0],
+            call=SimpleNamespace(name="f", arguments_text='{"a":1}', dispatch_text='{"a":1}'),
+            execute=lambda name, value: captured.append((name, value)),
+        )
         try:
             exec(compile(source, str(self.path), "exec"), namespace)
-            self.assertEqual(captured, [("f", {"a": 1})])
+            self.assertEqual(captured, [("f", '{"a":1}')])
             with self.assertRaises(ValueError):
-                namespace["gate"]("f", '{"a":1', namespace["TOOLS"]["f"])
+                namespace["gate"]("f", '{"a":1', '{"a":1}')
+            authorized[0] = False
+            with self.assertRaises(HostDenied):
+                namespace["gate"]("f", '{"a":1}', '{"a":1}')
+            authorized[0] = True
+            with self.assertRaises(HostDenied):
+                namespace["gate"]("f", '{"a":1}', '{"a":2}')
+            exact = namespace["gate"]("f", '{"n":9007199254740993}', '{"n":9007199254740993}')
+            self.assertEqual(exact, '{"n":9007199254740993}')
         finally:
             if "GATE" in namespace:
                 namespace["GATE"].close()

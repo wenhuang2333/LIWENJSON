@@ -523,6 +523,7 @@ pub(all) struct RetryHint {
 pub fn RetryHint::equal(Self, Self) -> Bool
 pub fn RetryHint::not_equal(Self, Self) -> Bool
 pub fn RetryHint::of_error(LIWENJSONError, input? : String, radius? : Int32) -> Self?
+pub fn RetryHint::to_diagnostic_prompt(Self) -> String
 pub fn RetryHint::to_prompt(Self) -> String
 pub fn RetryHint::to_string(Self) -> String
 pub impl Eq for RetryHint

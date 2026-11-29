@@ -1,0 +1,74 @@
+{
+  "name": "liwenjson-dsh",
+  "version": "0.2.1",
+  "private": false,
+  "description": "DeepSeek Harness plugin: judge every call through the shared ToolExecutionPipeline with LIWENJSON before the tool body runs, and refuse the ones that are not exactly one executable reading.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "LIWENJSON contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wenhuang2333/LIWENJSON.git",
+    "directory": "plugin"
+  },
+  "homepage": "https://github.com/wenhuang2333/LIWENJSON/tree/main/plugin",
+  "bugs": {
+    "url": "https://github.com/wenhuang2333/LIWENJSON/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.png",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "liwenjson": "1.5.4"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.2 <0.3.0"
+  },
+  "scripts": {
+    "test": "node --test test/run.mjs test/package-check.mjs test/registry-check.mjs",
+    "test:lifecycle": "node --test test/cordis-lifecycle.mjs",
+    "test:real": "node --test test/real-harness.mjs",
+    "test:schema": "node --test test/schema-matrix.mjs",
+    "test:engine": "bash scripts/engine-compat.sh",
+    "test:tarball": "bash scripts/tarball-check.sh",
+    "e2e": "node test/e2e-simulated.mjs",
+    "matrix": "node test/profile-matrix.mjs --check",
+    "bench": "node scripts/bench.mjs",
+    "report": "node scripts/report.mjs",
+    "verify": "bash scripts/verify.sh"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "liwenjson",
+    "execution-gate",
+    "tool-call",
+    "json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

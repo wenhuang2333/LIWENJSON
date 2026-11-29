@@ -201,6 +201,41 @@ jobs:
         working-directory: code
         run: bash tests/examples.sh
 
+      - name: External MoonBit host middleware and stdio dispatch evidence
+        working-directory: code
+        run: |
+          set -euo pipefail
+          moon build examples/moonmcp_middleware --target native --release
+          python3 tests/moonmcp_pilot.py \
+            ./_build/native/release/build/examples/moonmcp_middleware/moonmcp_middleware.exe \
+            --out "$RUNNER_TEMP/EVAL_MOONMCP.json" \
+            --compare docs/EVAL_MOONMCP.json
+
+      - name: Cross-entry adjudication and dispatch counts
+        run: |
+          set -euo pipefail
+          npm ci --prefix plugin --ignore-scripts --registry=https://registry.npmjs.org
+          node code/tests/adjudication/run.mjs \
+            --out "$RUNNER_TEMP/EVAL_ADJUDICATION.json"
+          node code/tests/adjudication/demo.mjs --json > "$RUNNER_TEMP/EVAL_DEMO.json"
+
+      - name: DSH plugin guard, schema and packaging contracts
+        run: |
+          set -euo pipefail
+          npm --prefix plugin test
+          npm --prefix plugin run test:schema
+          npm --prefix plugin run matrix
+          node plugin/test/e2e-simulated.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adjudication-report
+          path: |
+            ${{ runner.temp }}/EVAL_ADJUDICATION.json
+            ${{ runner.temp }}/EVAL_DEMO.json
+            ${{ runner.temp }}/EVAL_MOONMCP.json
+          if-no-files-found: error
+
       - name: Schema readiness table (must exit 0, table must show a gap and a tie)
         working-directory: code
         run: |
@@ -218,6 +253,34 @@ jobs:
           python3 tests/json_schema_diff.py \
             --cli ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
             --strict
+
+      - name: Check out the fixed official JSON Schema Test Suite revision
+        uses: actions/checkout@v4
+        with:
+          repository: json-schema-org/JSON-Schema-Test-Suite
+          ref: e2a68a15cd490750fd6b95e604e4054d7d978d1f
+          path: ${{ runner.temp }}/JSON-Schema-Test-Suite
+          persist-credentials: false
+
+      - name: Official JSON Schema Test Suite supported subset (must exit 0)
+        working-directory: code
+        run: |
+          python3 tests/eval/official_schema_suite.py \
+            --upstream "$RUNNER_TEMP/JSON-Schema-Test-Suite"
+          python3 tests/eval/official_schema_suite.py \
+            --cli ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
+            --out "$RUNNER_TEMP/EVAL_SCHEMA_SUITE.json" \
+            --compare docs/EVAL_SCHEMA_SUITE.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-schema-subset
+          path: |
+            ${{ runner.temp }}/EVAL_SCHEMA_SUITE.json
+            code/tests/eval/third_party/json-schema-test-suite/subset.json
+            code/tests/eval/third_party/json-schema-test-suite/LICENSE
+            code/tests/eval/third_party/json-schema-test-suite/PROVENANCE.md
+          if-no-files-found: error
 
       - name: Peak memory per shape (must exit 0)
         working-directory: code

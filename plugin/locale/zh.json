@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LIWENJSON 执行门",
+    "description": "在经共享工具 pipeline 的调用真正执行之前判定参数：有多种读法、或修复会发明或丢失信息的调用会被拒绝，并把可以原样发回模型的说明一并返回。一个开关即可关闭。",
+    "detail": "docs/DETAIL.md"
+  }
+}

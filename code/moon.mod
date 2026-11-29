@@ -23,3 +23,8 @@ keywords = [
 description = "The execution gate for LLM output: local MCP server, streaming JSON repair and partial parsing in pure MoonBit"
 
 preferred_target = "wasm"
+
+import {
+  "moonbitlang/async@0.22.5",
+  "moonbitstack/moonmcp@0.2.2",
+}

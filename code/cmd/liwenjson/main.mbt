@@ -415,7 +415,14 @@ fn run() -> Unit {
       if o.retry_hint {
         let text = @utf8.decode_lossy(Bytes::from_array(prefix[:])[:])
         match e.retry_hint(input=text) {
-          Some(h) => eprintln(h.to_prompt())
+          Some(h) =>
+            eprintln(
+              if o.retry_hint_context {
+                h.to_diagnostic_prompt()
+              } else {
+                h.to_prompt()
+              },
+            )
           None => ()
         }
       }
@@ -423,7 +430,7 @@ fn run() -> Unit {
         // Every offset carried by an error is absolute, measured from the start
         // of the input, and therefore independent of the chunking used here.
         Some(off) =>
-          if off < prefix.length() {
+          if (!o.retry_hint || o.retry_hint_context) && off < prefix.length() {
             eprintln(
               snippet(@utf8.decode_lossy(Bytes::from_array(prefix[:])[:]), off),
             )
