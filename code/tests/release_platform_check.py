@@ -10,6 +10,7 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,7 +27,7 @@ def main() -> int:
     parser.add_argument("--cli", required=True)
     parser.add_argument("--expected-version", required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--release-commit")
+    parser.add_argument("--release-commit", required=True)
     parser.add_argument("--verification-commit", required=True)
     parser.add_argument("--out")
     args = parser.parse_args()
@@ -44,8 +45,35 @@ def main() -> int:
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    run([sys.executable, str(HERE / "conformance/run_conformance.py"), "--cli", cli], env=env)
-    run([sys.executable, str(HERE / "mcp_contract_check.py"), cli, "--strict"], env=env)
+    harness_files = {
+        "code/tests/conformance/run_conformance.py",
+        "code/tests/conformance/cases.jsonl",
+        "code/tests/mcp_contract_check.py",
+        "code/moon.mod",
+        "README.md",
+    }
+    harness_sha256 = {}
+    with tempfile.TemporaryDirectory(prefix="liwenjson-release-harness-") as tmp:
+        harness = Path(tmp)
+        for rel in sorted(harness_files):
+            content = subprocess.run(
+                ["git", "-C", str(CODE.parent), "show", f"{args.release_commit}:{rel}"],
+                check=True, capture_output=True,
+            ).stdout
+            dest = harness / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(content)
+            harness_sha256[rel] = hashlib.sha256(content).hexdigest()
+        run([
+            sys.executable,
+            str(harness / "code/tests/conformance/run_conformance.py"),
+            "--cli", cli,
+        ], env=env)
+        run([
+            sys.executable,
+            str(harness / "code/tests/mcp_contract_check.py"),
+            cli, "--strict",
+        ], env=env)
 
     digest = hashlib.sha256()
     with open(cli, "rb") as binary:
@@ -72,6 +100,8 @@ def main() -> int:
         "osRelease": platform.release(),
         "releaseTag": args.tag,
         "releaseCommit": args.release_commit,
+        "protocolHarnessCommit": args.release_commit,
+        "protocolHarnessSha256": harness_sha256,
         "verificationCommit": args.verification_commit,
         "verificationWorktreeDirty": verification_worktree_dirty,
         "version": actual,
