@@ -265,13 +265,17 @@ jobs:
             --cli ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
             --strict
 
+      # actions/checkout refuses paths outside the workspace, so fetch the
+      # fixed revision as a codeload tarball into RUNNER_TEMP, exactly like
+      # the local CI mirror does.
       - name: Check out the fixed official JSON Schema Test Suite revision
-        uses: actions/checkout@v4
-        with:
-          repository: json-schema-org/JSON-Schema-Test-Suite
-          ref: e2a68a15cd490750fd6b95e604e4054d7d978d1f
-          path: ${{ runner.temp }}/JSON-Schema-Test-Suite
-          persist-credentials: false
+        run: |
+          curl -L --fail --connect-timeout 10 --max-time 120 \
+            -o "$RUNNER_TEMP/schema-suite.tar.gz" \
+            https://codeload.github.com/json-schema-org/JSON-Schema-Test-Suite/tar.gz/e2a68a15cd490750fd6b95e604e4054d7d978d1f
+          mkdir -p "$RUNNER_TEMP/JSON-Schema-Test-Suite"
+          tar -xzf "$RUNNER_TEMP/schema-suite.tar.gz" \
+            -C "$RUNNER_TEMP/JSON-Schema-Test-Suite" --strip-components=1
 
       - name: Official JSON Schema Test Suite supported subset (must exit 0)
         working-directory: code
