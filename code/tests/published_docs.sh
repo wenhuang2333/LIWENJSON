@@ -148,7 +148,7 @@ done
 # the right behaviour for a document that is deliberately local -- but not for a
 # name that was deleted or mistyped. Every path claims.sh mentions under
 # $ROOT/ must exist, unless it is a known local-only document.
-LOCAL_ONLY="产品文档.md code/docs/RULES.md code/docs/ERRORS.md code/docs/BENCHMARK.md code/docs/REPRODUCE.md code/docs/TRACEABILITY.md code/docs/GITHUB.md code/docs/RELEASE_READINESS.md code/docs/LLM_EVENTS.md code/docs/PROVIDER_PROBE.md"
+LOCAL_ONLY="docs/PRODUCT.md code/docs/RULES.md code/docs/ERRORS.md code/docs/BENCHMARK.md code/docs/REPRODUCE.md code/docs/TRACEABILITY.md code/docs/GITHUB.md code/docs/RELEASE_READINESS.md code/docs/LLM_EVENTS.md code/docs/PROVIDER_PROBE.md"
 while IFS= read -r ref; do
   [ -n "$ref" ] || continue
   # `$ROOT/x`, `$CODE/x` and bare `$ROOT/...`-style names both appear; reduce to
