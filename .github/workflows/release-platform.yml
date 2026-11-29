@@ -1,6 +1,12 @@
 name: Release platform verification
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release-platform.yml
+      - code/install.sh
+      - code/tests/release_platform_check.py
   workflow_dispatch:
     inputs:
       tag:
@@ -14,12 +20,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-platform-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+  group: release-platform-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event_name == 'release' && github.event.release.tag_name || 'v1.5.4' }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
     name: Installed release on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -39,7 +45,7 @@ jobs:
       - name: Install the published release
         shell: bash
         env:
-          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event_name == 'release' && github.event.release.tag_name || 'v1.5.4' }}
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == "Windows" ]]; then
@@ -64,7 +70,7 @@ jobs:
       - name: Verify version, stdout protocol, MCP tools and structured results
         shell: bash
         env:
-          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+          LIWENJSON_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event_name == 'release' && github.event.release.tag_name || 'v1.5.4' }}
         run: |
           set -euo pipefail
           python code/tests/release_platform_check.py \
