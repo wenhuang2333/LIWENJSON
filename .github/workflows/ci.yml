@@ -28,6 +28,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The moonmcp comparator and claims.sh accept a report baseline that
+          # is HEAD or an ancestor; a shallow clone cannot answer merge-base.
+          fetch-depth: 0
 
       # C-02: `tests/json_schema_diff.py` and `tests/mcp_contract_check.py`
       # compare against an independent JSON Schema validator. The dependency
