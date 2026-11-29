@@ -236,12 +236,26 @@ jobs:
         run: |
           set -euo pipefail
           export LIWENJSON_DIR="$RUNNER_TEMP/liwenjson-release-baseline"
-          sh code/install.sh
-          node code/tests/adjudication/compare_versions.mjs \
-            --baseline "$LIWENJSON_DIR/liwenjson" \
-            --candidate ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
-            --baseline-tag "$LIWENJSON_VERSION" \
-            --out "$RUNNER_TEMP/EVAL_VERSION_COMPARE.json"
+          log="$RUNNER_TEMP/release-compare.log"
+          if ! {
+            printf 'runner: %s/%s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+            printf 'baseline directory: %s\n' "$LIWENJSON_DIR"
+            sh code/install.sh &&
+              test -x "$LIWENJSON_DIR/liwenjson" &&
+              "$LIWENJSON_DIR/liwenjson" --version &&
+              node code/tests/adjudication/compare_versions.mjs \
+                --baseline "$LIWENJSON_DIR/liwenjson" \
+                --candidate ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
+                --baseline-tag "$LIWENJSON_VERSION" \
+                --out "$RUNNER_TEMP/EVAL_VERSION_COMPARE.json"
+          } >"$log" 2>&1; then
+            cat "$log"
+            tail -n 5 "$log" | while IFS= read -r line; do
+              echo "::error::release comparison: $line"
+            done
+            exit 1
+          fi
+          cat "$log"
 
       - name: DSH plugin guard, schema and packaging contracts
         run: |
