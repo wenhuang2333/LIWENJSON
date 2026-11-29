@@ -7,7 +7,7 @@
 - **Eligibility:** individuals or teams of up to three; the captain or designated representative submits one registration form ([charter](https://bxup9uklfcb.feishu.cn/wiki/Dx4Bwd6D1i3GfHkajQCcF7SznEd)).
 - **Official entry points:** [Feishu registration form](https://bxup9uklfcb.feishu.cn/share/base/form/shrcnWUMlgpbwHaXgzV7HmNhNhg) · [competition charter](https://bxup9uklfcb.feishu.cn/wiki/Dx4Bwd6D1i3GfHkajQCcF7SznEd) · [competition group](https://work.weixin.qq.com/gm/5b6b92c8677d0555f3fb6a3f1a081399). Joining the group and changing the nickname are required; no submission or membership change has been made here.
 - **Fixed-tag evidence:** [Release run 45977994500](https://github.com/wenhuang2333/LIWENJSON/actions/runs/45977994500), [main CI 46115645881](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46115645881), and the installed-binary [Windows/Ubuntu platform run 46286910022](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46286910022) succeeded.
-- **Increment evidence:** [main CI 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371) passed all 42 steps, including fixed-release parity, the official Schema subset, cross-entry dispatch adjudication, and the DSH candidate contracts.
+- **Increment evidence:** [main CI 46296411371](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46296411371) passed all three jobs, including fixed-release parity, the official Schema subset, cross-entry dispatch adjudication, and the DSH candidate contracts.
 - **Install path:**
 
   ```bash
