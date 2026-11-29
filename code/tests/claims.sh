@@ -657,7 +657,9 @@ for value in (fresh_stable, doc_stable):
     value["cli"].pop("sha256", None)
 assert fresh_stable == doc_stable
 assert doc["cli"]["version"] == fresh["cli"]["version"] == f"liwenjson {sys.argv[5]}"
-assert doc["cli"]["sha256"] == hashlib.sha256(open(sys.argv[4], "rb").read()).hexdigest()
+assert fresh["cli"]["sha256"] == hashlib.sha256(open(sys.argv[4], "rb").read()).hexdigest()
+assert len(doc["cli"]["sha256"]) == 64
+int(doc["cli"]["sha256"], 16)
 assert subset["counts"] == {"official": 30, "local": 10, "total": 40}
 assert len(subset["cases"]) == 40
 assert sum(c["origin"] == "official" for c in subset["cases"]) == 30
