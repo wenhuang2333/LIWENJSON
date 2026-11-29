@@ -170,3 +170,33 @@ only; raw provider text, duplicate history, provider terminal state and request-
 binding are not available through moonmcp 0.2.2 and are marked as such in the report.
 
 The moonmcp report retains 20/20 measured calls, 5 cold starts, and raw samples for 8 stages, plus 4/4 unmeasured warmups; dispatch is 10/20 and retry success is null with a 0-of-0 denominator. Server stages use wall-clock milliseconds and may be zero at this resolution; client end-to-end samples use a monotonic nanosecond clock, and unexecuted stages remain null.
+
+## Fixed-release comparison
+
+[`compare_versions.mjs`](../tests/adjudication/compare_versions.mjs) runs the same corpus
+through the installed `v1.5.4` binary and the current native candidate. It compares
+machine decisions, fixed 1/7-codepoint stream partitions, corpus-supplied partitions,
+and the one permitted syntax retry. Human-facing labels and repair prose are excluded;
+host dispatch is not inferred from CLI output and remains separately measured above.
+The CI artifact `EVAL_VERSION_COMPARE.json` records both binary hashes, the corpus hash,
+environment, denominators and every per-case result.
+
+## External-maintainer rerun checklist
+
+A maintainer can reproduce the MoonBit host pilot from a fixed checkout without using
+the published npm plugin:
+
+```bash
+git checkout <fixed-commit>
+cd code
+moon update
+moon build examples/moonmcp_middleware --target native --release
+python3 tests/moonmcp_pilot.py \
+  ./_build/native/release/build/examples/moonmcp_middleware/moonmcp_middleware.exe \
+  --out /tmp/EVAL_MOONMCP.external.json
+```
+
+Please return the JSON report together with the exact commit, MoonBit/moonmcp versions,
+platform, and whether raw provider text, duplicate history, provider terminal state or
+request-ID binding required a contract change. A local adapter result is not labeled as
+an external-maintainer rerun until that independent result is published.

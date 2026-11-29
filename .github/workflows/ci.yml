@@ -230,6 +230,19 @@ jobs:
             --out "$RUNNER_TEMP/EVAL_ADJUDICATION.json"
           node code/tests/adjudication/demo.mjs --json > "$RUNNER_TEMP/EVAL_DEMO.json"
 
+      - name: Compare the fixed release and candidate on the same corpus
+        env:
+          LIWENJSON_VERSION: v1.5.4
+        run: |
+          set -euo pipefail
+          export LIWENJSON_DIR="$RUNNER_TEMP/liwenjson-release-baseline"
+          sh code/install.sh
+          node code/tests/adjudication/compare_versions.mjs \
+            --baseline "$LIWENJSON_DIR/liwenjson" \
+            --candidate ./_build/native/release/build/cmd/liwenjson/liwenjson.exe \
+            --baseline-tag "$LIWENJSON_VERSION" \
+            --out "$RUNNER_TEMP/EVAL_VERSION_COMPARE.json"
+
       - name: DSH plugin guard, schema and packaging contracts
         run: |
           set -euo pipefail
@@ -245,6 +258,7 @@ jobs:
             ${{ runner.temp }}/EVAL_ADJUDICATION.json
             ${{ runner.temp }}/EVAL_DEMO.json
             ${{ runner.temp }}/EVAL_MOONMCP.json
+            ${{ runner.temp }}/EVAL_VERSION_COMPARE.json
           if-no-files-found: error
 
       - name: Schema readiness table (must exit 0, table must show a gap and a tie)

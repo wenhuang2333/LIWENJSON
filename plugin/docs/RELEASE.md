@@ -118,8 +118,8 @@ REQUIRE_TRACKED=1 bash scripts/tarball-check.sh
 ```
 
 `REQUIRE_TRACKED=1` 要求 tarball 中每个文件都存在于 `HEAD`，且工作树相对 `HEAD`
-没有差异。当前 `plugin/` 仍未提交，因此该门现在不能通过，也不能把 0.2.1 写成
-已公开可复现。
+没有差异。当前 `plugin/` 源码已随 `92f057d` 公开提交；未来发布前仍须在干净工作树
+运行此门，不能把本地候选写成已发布制品。
 
 manifest、Cordis 模块身份与注册表脚本都使用 `liwenjson-dsh`。候选与公开版是同一个包名的
 不同版本；不得把 0.2.1 的本地结果回填为公开 0.2.0 的注册表证据。

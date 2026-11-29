@@ -160,7 +160,8 @@ require_line "$REVIEW" "Technical contribution and problem solving" "A06–A11" 
 require_line "$REVIEW" "Ecosystem increment" "Mooncakes" "$REGISTRY_VERSION" "EVAL_INDEPENDENT.md" "EVAL_SCHEMA_SUITE.json" "EVAL_ADJUDICATION.json" "moonmcp_middleware/main.mbt"
 require_line "$REVIEW" "Development and verification" "main CI" "REPRODUCE.md" "AI_USAGE.md" "EVAL_ADJUDICATION.json" "EVAL_SCHEMA_SUITE.json"
 require_line "$REVIEW" "macOS arm64" "EVAL_PLATFORM_MACOS_CLEAN.json"
-require_line "$REVIEW" "Windows x86_64" "release-platform.yml" "pending"
+require_line "$REVIEW" "Linux x86_64" "46286910022" "release-platform-ubuntu-latest" "Passed"
+require_line "$REVIEW" "Windows x86_64" "46286910022" "release-platform-windows-latest" "Passed"
 require_line "$REVIEW" "Intel macOS" "Not claimed"
 
 # --- test counts per backend -------------------------------------------------
@@ -926,7 +927,7 @@ else
     s.serveGateFalsePasses, s.serveGateFalseRejects, s.serveGateFalsePassDenominator, s.serveGateFalseRejectDenominator,
     s.dispatchFalsePasses, s.dispatchFalseRejects, s.dispatchFalsePassDenominator, s.dispatchFalseRejectDenominator,
     s.retryAttempts, s.retrySuccesses, s.coldStartSamples, m.timingIterations,
-    s.crossEntryDifferences, s.expectedCrossEntryDifferences, b.commit].join(" "));
+    s.crossEntryDifferences, s.expectedCrossEntryDifferences, doc.baseline.commit].join(" "));
  ' "$ADJ_TMP/fresh.json" "$ADJ_DOC" "$CODE/tests/adjudication/cases.jsonl" "$CODE/npm" 2>"$ADJ_TMP/verify.log")" || {
   fail "EVAL_ADJUDICATION.json evidence is incomplete: $(tail -n 1 "$ADJ_TMP/verify.log")"
   ADJ_VALUES=""

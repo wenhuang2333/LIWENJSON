@@ -165,18 +165,39 @@ shasum -a 256 "$LIWENJSON_DIR/liwenjson"
 python3 code/tests/release_platform_check.py \
   --cli "$LIWENJSON_DIR/liwenjson" \
   --expected-version 1.5.4 --tag v1.5.4 \
+  --release-commit "$(git rev-parse v1.5.4^{commit})" \
   --verification-commit "$(git rev-parse HEAD)"
 ```
+
+验证器从 `--release-commit` 提取同一 tag 的 conformance/MCP harness，而不是用当前
+`main` 的新语义回测旧二进制；JSON 报告记录 release/harness commit 与五个 harness
+文件的 SHA256。运行时仍需要 `jsonschema==4.26.0` 与 `setuptools==80.9.0`。
 
 官方 `v1.5.4` 的 macOS arm64 安装已在本机核验：[`EVAL_PLATFORM_MACOS.json`](EVAL_PLATFORM_MACOS.json)
 记录脏工作树检查，[`EVAL_PLATFORM_MACOS_CLEAN.json`](EVAL_PLATFORM_MACOS_CLEAN.json)
 记录隔离干净 `v1.5.4` 工作树检查（`local-clean-harness`）。两者 SHA256 均为
 `ebf31436d2f6edb005e6ccd44e79896f36c8d05be8ad00e1bc0ea73e71001c07`，
 conformance `19/19`、MCP strict `13/13`。[`release-platform.yml`](../../.github/workflows/release-platform.yml)
-把同一检查自动化到 Windows 与 Ubuntu runner，但尚未实际运行，因此 Windows 只能写
-“待验证”，不能写“已验证”。发布集合没有 Intel macOS 或 Windows arm64 资产。
+已在干净的 Windows 与 Ubuntu runner 上实际运行：[run 46286910022](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46286910022)
+成功，制品为 `release-platform-ubuntu-latest` 与 `release-platform-windows-latest`。发布集合没有
+Intel macOS 或 Windows arm64 资产。
 [Nightly 46202504314](https://github.com/wenhuang2333/LIWENJSON/actions/runs/46202504314)
 的 native long-run 失败，因此上述成功记录也不等于“全绿”。
+
+同一份 39 例语料还可对照固定 release 与当前候选，覆盖整段、1/7 码元分片、语料自带
+分片和一次允许的语法重试：
+
+```bash
+export LIWENJSON_DIR="$(mktemp -d)"
+LIWENJSON_VERSION=v1.5.4 sh code/install.sh
+node code/tests/adjudication/compare_versions.mjs \
+  --baseline "$LIWENJSON_DIR/liwenjson" \
+  --candidate code/_build/native/release/build/cmd/liwenjson/liwenjson.exe \
+  --out /tmp/EVAL_VERSION_COMPARE.json
+```
+
+对照报告记录两个二进制的版本/SHA256、语料哈希、逐例机器裁决、分片一致性和重试结果；
+它不把 CLI 门结果冒充宿主动作，实际派发计数仍由 `EVAL_ADJUDICATION.json` 单独测量。
 
 ## 4. 差分测试（TC-D）
 
