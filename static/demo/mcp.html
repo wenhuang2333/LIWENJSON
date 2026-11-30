@@ -1,284 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LIWENJSON × MCP — 执行门接入</title>
+    <meta name="description" content="查看 LIWENJSON 的 MCP 客户端配置、工具参数判定与 JSON-RPC 往返记录。" />
+    <title>MCP 接入 · LIWENJSON</title>
     <link rel="icon" type="image/jpeg" href="./logo.jpg" />
-    <link rel="apple-touch-icon" href="./logo.jpg" />
-    <style>
-      /* 配色令牌在 ./theme.css（取自 logo.jpg 的水墨色板），这里只保留本页的别名。 */
-      :root {
-        --fg: var(--ink);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: 2rem 1rem 4rem;
-        font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
-        color: var(--fg);
-        background: var(--bg);
-      }
-      main { max-width: 960px; margin: 0 auto; }
-      h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
-      h2 { font-size: 1.1rem; margin: 2.2rem 0 .6rem; }
-      p.lead { color: var(--muted); margin: 0 0 1.2rem; }
-      .nav { font-size: .9rem; color: var(--muted); margin-bottom: 1.4rem; }
-      .nav a { color: var(--accent); text-decoration: none; }
-      pre, textarea, code {
-        font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      pre {
-        margin: .5rem 0 0;
-        padding: .8rem;
-        overflow-x: auto;
-        background: var(--code-bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        white-space: pre-wrap;
-        word-break: break-word;
-      }
-      textarea {
-        width: 100%;
-        min-height: 5rem;
-        padding: .7rem;
-        color: var(--fg);
-        background: var(--code-bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        resize: vertical;
-      }
-      button {
-        margin: .6rem .5rem 0 0;
-        padding: .38rem .85rem;
-        font: inherit;
-        color: var(--fg);
-        background: var(--code-bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        cursor: pointer;
-      }
-      button:hover { border-color: var(--accent); color: var(--accent); }
-      .grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
-      @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
-      .card {
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 1rem;
-      }
-      .card h3 { margin: 0 0 .4rem; font-size: .95rem; }
-      .muted { color: var(--muted); }
-      .verdict { font-weight: 650; }
-      .ok { color: var(--ok); }
-      .bad { color: var(--bad); }
-      .warn { color: var(--warn); }
-      .kv { display: grid; grid-template-columns: 7.5rem 1fr; gap: .2rem .8rem; margin-top: .6rem; }
-      .kv span:nth-child(odd) { color: var(--muted); }
-      .steps { counter-reset: step; list-style: none; padding: 0; }
-      .steps li { margin: .8rem 0; padding-left: 2.1rem; position: relative; }
-      .steps li::before {
-        counter-increment: step;
-        content: counter(step);
-        position: absolute;
-        left: 0;
-        top: .05rem;
-        width: 1.45rem;
-        height: 1.45rem;
-        border-radius: 50%;
-        background: var(--code-bg);
-        border: 1px solid var(--line);
-        text-align: center;
-        font-size: .78rem;
-        line-height: 1.45rem;
-        color: var(--muted);
-      }
-      footer { margin-top: 3rem; color: var(--muted); font-size: .88rem; }
-    </style>
     <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./layout.css" />
+    <link rel="stylesheet" href="./mcp.css" />
   </head>
   <body>
-    <main>
-      <header class="demo-brand">
-        <img src="./logo.jpg" alt="LIWENJSON 桃花橘猫标识" />
-        <a href="./index.html">LIWENJSON</a>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header class="site-header">
+      <div class="site-header-inner shell">
+        <a class="site-brand" href="./index.html">
+          <img src="./logo.jpg" alt="" width="34" height="34" />
+          <span>LIWENJSON</span>
+        </a>
+        <nav class="site-nav" aria-label="演示页面">
+          <a href="./index.html">工作台</a>
+          <a href="./live.html">流式回放</a>
+          <a href="./mcp.html" aria-current="page">MCP 接入</a>
+        </nav>
+        <div class="site-tools">
+          <a href="https://github.com/wenhuang2333/LIWENJSON">GitHub</a>
+          <button id="theme-toggle" type="button">跟随系统</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell" id="main">
+      <header class="page-intro">
+        <div>
+          <h1>MCP 接入</h1>
+          <p>通过 stdio 接入本地 <code>liwenjson mcp</code>，查看工具调用配置、参数判定和协议响应。</p>
+        </div>
+        <figure class="brand-art intro-art" aria-hidden="true">
+          <img src="./logo.jpg" alt="" width="357" height="357" />
+        </figure>
       </header>
-      <h1>LIWENJSON × MCP — 执行门接入</h1>
-      <p class="lead">
-        MCP 让 agent 发现工具；真正的价值是宿主在执行工具参数之前过闸。
-        <code>liwenjson_gate</code> 返回 <code>executable</code>；为 false 时把
-        <code>retry.prompt</code> 原样回灌模型。服务本地运行、只读、无网络。
-      </p>
-      <p class="nav">
-        <a href="./index.html">演示目录</a> ·
-        <a href="./live.html">流式执行门</a> ·
-        <a href="https://github.com/wenhuang2333/LIWENJSON">GitHub</a> ·
-        <a href="https://github.com/wenhuang2333/LIWENJSON/blob/main/code/README.zh.md">接入说明</a>
-      </p>
 
-      <h2>1. 一行配置</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Claude Code</h3>
-          <pre id="cfg-claude">claude mcp add liwenjson -- liwenjson mcp</pre>
-          <button data-copy="cfg-claude">复制</button>
-        </div>
-        <div class="card">
-          <h3>mcp.json（Cursor / Cline / Windsurf 等）</h3>
-          <pre id="cfg-json">{"mcpServers":{"liwenjson":{"command":"liwenjson","args":["mcp"]}}}</pre>
-          <button data-copy="cfg-json">复制</button>
-        </div>
-      </div>
-      <p class="muted">
-        装 pip 包时命令是 <code>liwenjson-mcp</code>（它解析二进制并替换进程）；
-        npm 包 <code>liwenjson</code> 的 bin 也是 <code>liwenjson-mcp</code>，
-        需要本机原生可执行文件。四个工具：<code>liwenjson_gate</code>（主入口，默认
-        <code>agent</code> 档） / <code>liwenjson_repair</code> /
-        <code>liwenjson_validate</code> / <code>liwenjson_readiness</code>，
-        每个都只读。结果分两条通道：<code>content[0].text</code> 是给模型的摘要（判定、
-        <code>executable</code>、以及拒绝时要回灌的句子），<code>structuredContent</code>
-        是完整载荷。不可执行时一定带非空的 <code>retry.prompt</code>，且 <code>value</code> 为
-        <code>null</code> —— 门拒绝的值不会同时递给调用方。
-      </p>
-      <p class="muted">
-        不想记命令：<code>liwenjson mcp --print-config=claude</code> 直接打印上面那行，
-        <code>--print-config=json</code> 打印 <code>mcpServers</code> 片段；另外支持
-        <code>cursor</code> / <code>vscode</code> / <code>codex</code> /
-        <code>windsurf</code> / <code>zed</code>。
-      </p>
-
-      <h2>2. 模型给出坏参数，门怎么回答</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>模型输出（被 max_tokens 截断）</h3>
-          <textarea id="model-text">{"amount":100,"currency":"USD"</textarea>
-          <div>
-            <button id="run-bad">运行 liwenjson_gate</button>
-            <button id="run-good">模型重发</button>
+      <div class="mcp-layout">
+        <section class="page-section mcp-config" aria-labelledby="config-title">
+          <h2 id="config-title">客户端配置<span class="cat-mark" aria-hidden="true"><i></i></span></h2>
+          <div class="desk">
+            <div class="pane">
+              <div class="line-head">
+                <div class="controls">
+                  <label for="client">客户端</label>
+                  <select id="client">
+                    <option value="claude">Claude Code</option>
+                  </select>
+                </div>
+                <button type="button" data-copy="client-config">复制配置</button>
+              </div>
+              <div class="mcp-config-block">
+                <pre id="client-config">claude mcp add liwenjson -- liwenjson mcp</pre>
+              </div>
+              <details>
+                <summary>生成同一配置的 CLI 命令</summary>
+                <pre id="config-command">liwenjson mcp --print-config=claude</pre>
+                <button type="button" data-copy="config-command">复制命令</button>
+              </details>
+            </div>
+            <div class="pane">
+              <h3>服务入口</h3>
+              <p class="section-note">安装原生 CLI 后使用 <code>liwenjson mcp</code>。语言包提供 <code>liwenjson-mcp</code> 启动器，npm 启动器需要在本机找到原生引擎。</p>
+              <p class="section-note"><code>liwenjson_gate</code> 默认使用 <code>agent</code>。强制执行前检查需由宿主接入派发路径。</p>
+              <a href="https://github.com/wenhuang2333/LIWENJSON/blob/main/code/docs/MCP.md">查看 MCP 工具与协议</a>
+            </div>
           </div>
-          <p class="muted" id="tool-hint">
-            schema 就是工具已有的 <code>inputSchema</code>；这里用 JSON Schema 子集直接传给
-            <code>liwenjson_gate</code>，档位用默认的 <code>agent</code>。
-          </p>
-        </div>
-        <div class="card">
-          <h3>liwenjson_gate 的回答</h3>
-          <div class="kv">
-            <span>decision</span><span id="decision" class="verdict">—</span>
-            <span>executable</span><span id="executable" class="verdict">—</span>
-            <span>exactness</span><span id="exactness">—</span>
-            <span>error</span><span id="error">—</span>
-            <span>schema</span><span id="schema">—</span>
+        </section>
+
+        <section class="page-section mcp-example" aria-labelledby="gate-title">
+          <h2 id="gate-title">参数检查与重试</h2>
+          <p class="section-note">这一栏在浏览器内计算引擎判定，使用下方工具声明与 <code>agent</code> 档位。</p>
+          <div class="desk panel-grid">
+            <div class="pane">
+              <div class="controls" role="group" aria-label="参数场景">
+                <button id="preset-truncated" type="button">截断参数</button>
+                <button id="run-good" type="button">模型重发</button>
+                <button id="preset-conflict" type="button">声明冲突</button>
+              </div>
+              <label class="field-label" for="model-text">模型输出</label>
+              <textarea id="model-text" spellcheck="false">{"amount":100,"currency":"USD"</textarea>
+              <button id="run-bad" type="button" class="primary">检查参数</button>
+              <details>
+                <summary>查看工具的 inputSchema</summary>
+                <pre id="tool-schema"></pre>
+                <button type="button" data-copy="tool-schema">复制声明</button>
+              </details>
+            </div>
+            <div class="pane mcp-result">
+              <h3 id="result-summary" role="status">等待检查</h3>
+              <dl class="status-grid">
+                <div><dt>decision</dt><dd id="decision">—</dd></div>
+                <div><dt>executable</dt><dd id="executable">—</dd></div>
+                <div><dt>exactness</dt><dd id="exactness">—</dd></div>
+                <div><dt>声明通过项</dt><dd id="schema">—</dd></div>
+              </dl>
+              <p id="error" class="notice" hidden></p>
+              <section id="retry-block" hidden aria-labelledby="retry-title">
+                <div class="line-head">
+                  <h3 id="retry-title">重试提示</h3>
+                  <button type="button" data-copy="retry">复制提示</button>
+                </div>
+                <p class="section-note" id="retry-policy"></p>
+                <pre id="retry"></pre>
+              </section>
+              <details><summary>查看决策计划</summary><pre id="plan">—</pre></details>
+            </div>
           </div>
-          <pre id="retry" hidden></pre>
-          <pre id="plan" style="max-height: 16rem; overflow: auto">—</pre>
-        </div>
+        </section>
+
+        <section class="page-section mcp-wire" aria-labelledby="wire-title">
+          <h2 id="wire-title">JSON-RPC 往返</h2>
+          <p class="section-note">以下是保存的 CLI 往返记录。自动重试字段以当前契约 <code>refusal.auto_retry</code> 为准。</p>
+          <div class="controls" role="group" aria-label="协议消息">
+            <button type="button" data-wire="init">初始化</button>
+            <button type="button" data-wire="refused">拒绝</button>
+            <button type="button" data-wire="allowed">放行</button>
+          </div>
+          <div class="desk panel-grid mcp-config-block">
+            <section class="pane">
+              <div class="line-head"><h3>请求</h3><button type="button" data-copy="wire-request">复制请求</button></div>
+              <pre id="wire-request">—</pre>
+            </section>
+            <section class="pane">
+              <div class="line-head"><h3>响应</h3><button type="button" data-copy="wire-response">复制响应</button></div>
+              <pre id="wire-response">—</pre>
+            </section>
+          </div>
+          <p class="notice">历史 Claude Code 会话保留录制时的服务名与工具名。 <a href="./mcp-claude-session.txt">查看原始事件流</a></p>
+        </section>
       </div>
-
-      <h2>3. 这三个数就是全部故事</h2>
-      <ol class="steps">
-        <li><b>截断 → E010。</b>补全会发明内容；<code>agent</code> / execution 档不允许，返回 <code>lossy_repair</code>，<code>executable: false</code>。</li>
-        <li><b>重试提示是 API 的一部分。</b><code>retry.prompt</code> 带位置、原因、片段，模型可以直接照着改。</li>
-        <li><b>重发 → safe。</b>同一份声明、同一个调用；这次 <code>executable: true</code>，宿主才执行。</li>
-      </ol>
-
-      <h2>4. 会话实录</h2>
-      <pre>→ tools/call  liwenjson_gate
-← decision: lossy_repair      executable: false
-  error: E010  CloseContainer at 1:31
-  retry: "LIWENJSON refused the arguments: E010 ..."
-
-→ tools/call  liwenjson_gate
-← decision: safe              executable: true
-OK  execute create_invoice({"amount":100,"currency":"USD"})</pre>
-      <p class="muted">
-        上面按当前工具名重写；那次真实会话的原始记录在
-        <a href="./mcp-claude/README.md">mcp-claude/</a> 与
-        <a href="./mcp-claude-session.txt">mcp-claude-session.txt</a>，
-        录制于更名之前、是不可改写的逐字节证据，因此保留旧服务名与旧工具名
-        （现在的 <code>liwenjson_gate</code> 当时叫 <code>*_analyze</code>）。
-      </p>
-
-      <footer>
-        页面里的每一次 gate 判定都由同一份 MoonBit 引擎编译成的
-        <code>liwenjson.js</code> 在浏览器里计算，不是预写的结果。
-        MCP 传输、四个工具与协议协商见
-        <a href="https://github.com/wenhuang2333/LIWENJSON/blob/main/code/README.zh.md">code/README.zh.md</a>。
-      </footer>
+      <noscript><p class="notice bad">检查参数和切换配置需要启用 JavaScript。</p></noscript>
     </main>
-
-    <script>
-      globalThis.liwenjsonRegister1 = function (name, fn) {
-        globalThis.liwenjson = globalThis.liwenjson || {};
-        globalThis.liwenjson[name] = fn;
-      };
-      globalThis.liwenjsonRegister2 = globalThis.liwenjsonRegister1;
-      globalThis.liwenjsonRegister3 = globalThis.liwenjsonRegister1;
-    </script>
-    <script src="./liwenjson.js"></script>
-    <script>
-      const $ = (id) => document.getElementById(id);
-      const schema = JSON.stringify({
-        type: "object",
-        properties: {
-          amount: { type: "number", minimum: 0 },
-          currency: { type: "string", pattern: "^[A-Z]{3}$" },
-        },
-        required: ["amount", "currency"],
-      });
-
-      function render(plan) {
-        $("decision").textContent = plan.decision;
-        $("decision").className =
-          "verdict " + (plan.executable ? "ok" : plan.decision === "invalid" ? "bad" : "warn");
-        $("executable").textContent = String(plan.executable);
-        $("executable").className = "verdict " + (plan.executable ? "ok" : "bad");
-        $("exactness").textContent = plan.exactness;
-        $("error").textContent = plan.error ? plan.error.code + " " + plan.error.message : "none";
-        $("schema").textContent = plan.schema_satisfied + "/" + plan.schema_total;
-        const retry = $("retry");
-        if (plan.retry && plan.retry.prompt) {
-          retry.hidden = false;
-          retry.textContent = plan.retry.prompt;
-        } else {
-          retry.hidden = true;
-          retry.textContent = "";
-        }
-        $("plan").textContent = JSON.stringify(plan, null, 2);
-      }
-
-      function analyze(text) {
-        const raw = globalThis.liwenjson.analyze_json_schema(text, "agent", schema);
-        const plan = JSON.parse(raw);
-        if (plan.error && !plan.decision) {
-          $("decision").textContent = "invalid schema";
-          $("decision").className = "verdict bad";
-          $("plan").textContent = raw;
-          return;
-        }
-        render(plan);
-      }
-
-      $("run-bad").addEventListener("click", () => analyze($("model-text").value));
-      $("run-good").addEventListener("click", () => {
-        $("model-text").value = '{"amount":100,"currency":"USD"}';
-        analyze($("model-text").value);
-      });
-      $("model-text").addEventListener("input", () => analyze($("model-text").value));
-
-      for (const button of document.querySelectorAll("[data-copy]")) {
-        button.addEventListener("click", async () => {
-          const text = $(button.dataset.copy).textContent;
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "已复制";
-            setTimeout(() => (button.textContent = "复制"), 1200);
-          } catch (_) {
-            button.textContent = "复制失败";
-          }
-        });
-      }
-
-      analyze($("model-text").value);
-    </script>
+    <footer class="site-footer">
+      <div class="shell footer-row">
+        <span>LIWENJSON · Apache-2.0</span>
+        <a href="https://github.com/wenhuang2333/LIWENJSON/blob/main/code/docs/INTEGRATIONS.md">宿主接入指南</a>
+        <a href="./index.html#gate">通用声明工作台</a>
+      </div>
+    </footer>
+    <div id="copy-feedback" class="copy-feedback" role="status"></div>
+    <script defer src="./common.js"></script>
+    <script defer src="./liwenjson.js"></script>
+    <script defer src="./mcp-fixtures.js"></script>
+    <script defer src="./mcp.js"></script>
   </body>
 </html>

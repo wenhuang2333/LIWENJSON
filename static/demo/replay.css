@@ -1,0 +1,50 @@
+.replay-layout {
+  display: grid; grid-template-columns: minmax(10rem, .55fr) minmax(0, 2.8fr);
+  align-items: start; gap: clamp(1rem, 2.5vw, 2rem);
+}
+.replay-content { min-width: 0; }
+.scene-panel {
+  padding: .85rem; background: var(--panel-2);
+  border: 1px solid var(--line); border-top: 3px solid var(--bark); border-radius: .45rem;
+}
+.scene-panel h2 { font-size: .96rem; margin: 0 0 .7rem; }
+#tabs { display: grid; gap: .4rem; }
+#tabs button { text-align: start; width: 100%; }
+#tabs button:last-child { margin-top: .25rem; }
+#replay { border-top: 3px solid var(--bark); }
+.replay-tools:first-child { background: var(--panel-2); }
+#scenario-declaration { flex-basis: 100%; }
+.replay-stage > .pane:first-child { background: var(--canopy); color: var(--canopy-text); }
+#stream { background: transparent; color: var(--canopy-text); border-color: var(--canopy-line); }
+.replay-status { background: var(--panel-2); }
+.replay-status .status-grid > div { background: var(--panel); }
+.replay-tools, .replay-status { padding: .8rem clamp(.8rem, 2vw, 1.4rem); }
+.replay-tools + .replay-tools, .replay-status { border-top: 1px solid var(--line); }
+.replay-stage { border-block: 1px solid var(--line); }
+.replay-stage pre { min-height: 8rem; }
+.replay-stage .members { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
+.member { font: .82rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.member.ready { color: var(--ok); }
+.member.open { color: var(--muted); }
+.replay-status .status-grid { border-top: 0; }
+.replay-status .line-head { margin-bottom: .45rem; }
+#verdict { font-weight: 700; }
+#meta, #plan-meta, #attempt-note { margin: .65rem 0 0; color: var(--muted); font-size: .84rem; }
+.replay-progress #replay-range { flex-basis: 7rem; min-width: 0; }
+.replay-speed { flex: none; }
+#replay-position { white-space: nowrap; font-size: .84rem; color: var(--muted); }
+#scenario-declaration { overflow-wrap: anywhere; color: var(--muted); }
+#retry, #p-retry { margin-top: .7rem; }
+#surfaces .surface { padding: .85rem 0; border-top: 1px solid var(--line); }
+#surfaces .surface > * + * { margin-top: .45rem; }
+#surfaces .surface p { color: var(--muted); margin-bottom: 0; }
+#surfaces .surface .row { margin-bottom: .45rem; }
+#surface-list { margin-bottom: 2rem; }
+#p-plan { max-height: 23rem; }
+
+@media (max-width: 56rem) {
+  .replay-layout { grid-template-columns: minmax(0, 1fr); }
+  #tabs { display: flex; }
+  #tabs button { width: auto; }
+  #tabs button:last-child { margin-top: 0; }
+}

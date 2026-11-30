@@ -420,49 +420,28 @@ python3 tests/record_stream.py --provider anthropic --from-claude-settings \
 
 ## 6. 浏览器演示页（TC-W-01）
 
-演示页不依赖构建（bundle 已提交）：
+从仓库根目录打开 `static/demo/index.html`、`static/demo/live.html` 或 `static/demo/mcp.html`。也可启动本地静态服务：
 
 ```bash
-cd code && moon build examples/web --target js --release
-cp _build/js/release/build/examples/web/web.js ../static/demo/liwenjson.js
-
-# 打开静态页（file:// 即可，无需服务器）
-open ../static/demo/index.html
-# 或：bash ../static/demo/build.sh   # 重新生成 bundle 并复制
+python3 -m http.server 8000 -d static/demo
 ```
 
-页面上的「一次性修复」「修复记录」「流式快照」三个区域都由 MoonBit 的 JS 产物
-直接驱动（`code/examples/web/main.mbt` 通过 `globalThis.liwenjsonRegister*` 暴露
-`repair` / `report` / `snapshot` / `live`），页面内没有第二份实现。
+工作台支持文件导入、修复结果下载和工具声明校验。流式页可按码元定位、切换初始输出与模型重发，并对照语法就绪、字段定稿和 Schema 就绪。MCP 页提供客户端配置、现场引擎判定和保存的 JSON-RPC 往返。[页面索引与历史媒体](../../static/demo/README.md)
 
-[`static/demo/README.md`](../../static/demo/README.md) 索引 `index.html`、`live.html`
-与 `mcp.html`。`live.html` 是现有实时演示页，同样只调用 bundle 里的 `live` 入口：
-四个场景逐帧重放（截断 → 重试 → 通过；歧义 → 重试 → 通过；唯一读法直接通过；
-长尾流 19% 处即可停），一帧里同时给出 `consumed/total`、实时结构、成员就绪、
-三个 readiness 数字（语法/骨架/执行）与拒绝时的重试提示。
+页面调用由 `code/examples/web/main.mbt` 编译的 `liwenjson.js`。修改浏览器入口或引擎后，从仓库根目录重新生成产物：
 
 ```bash
-open ../static/demo/live.html
-python3 test/live_page_check.py     # 可选：无头重放两个场景并截图
+bash static/demo/build.sh
 ```
 
-bundle 冒烟测试（Node 直接执行，CI 中也会先重建再比对，防止提交的 bundle 过期）：
+已有的 bundle 与浏览器检查可从仓库根目录分别运行：
 
 ```bash
-node code/tests/demo_smoke.mjs        # 四个入口 + 典型修复/记录/快照/实时帧
-bash static/demo/build.sh && git diff --exit-code -- static/demo/liwenjson.js
+node code/tests/demo_smoke.mjs
+python3 code/tests/media/index_console_smoke.py
 ```
 
-无头验证（可选，需要 Python Playwright）：
-
-```python
-from playwright.sync_api import sync_playwright
-with sync_playwright() as p:
-    page = p.chromium.launch(headless=True).new_page()
-    page.goto("file:///.../static/demo/index.html")
-    page.wait_for_load_state("networkidle")
-    print(page.locator("#out").inner_text())
-```
+浏览器检查需要 Python Playwright 和 Chromium。[媒体生成说明](../tests/media/README.md)
 
 ## 7. 发布检查清单（TC-R）
 

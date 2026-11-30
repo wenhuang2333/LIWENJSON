@@ -1,756 +1,175 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LIWENJSON Live — Don't wait for valid JSON</title>
+    <meta name="description" content="逐码元查看 LIWENJSON 的流式 JSON 快照、字段就绪与工具参数判定。" />
+    <title>流式回放 · LIWENJSON</title>
     <link rel="icon" type="image/jpeg" href="./logo.jpg" />
-    <link rel="apple-touch-icon" href="./logo.jpg" />
-    <style>
-      /* 配色令牌在 ./theme.css（取自 logo.jpg 的水墨色板），这里只保留本页的别名。 */
-      :root {
-        --fg: var(--ink);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: 1.5rem 1rem 3rem;
-        font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
-        color: var(--fg);
-        background: var(--bg);
-      }
-      main { max-width: 1040px; margin: 0 auto; }
-      h1 { font-size: 1.5rem; margin: 0 0 .15rem; letter-spacing: -.01em; }
-      h1 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
-      p.lead { color: var(--muted); margin: .2rem 0 1.2rem; }
-      .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
-      button {
-        font: inherit;
-        font-size: .85rem;
-        padding: .35rem .7rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--panel);
-        color: var(--fg);
-        cursor: pointer;
-      }
-      button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-      @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-      .card {
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--panel);
-        padding: .6rem .7rem;
-        min-height: 8rem;
-      }
-      .card h2 {
-        font-size: .72rem;
-        text-transform: uppercase;
-        letter-spacing: .08em;
-        color: var(--muted);
-        margin: 0 0 .4rem;
-      }
-      pre {
-        margin: 0;
-        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-        white-space: pre-wrap;
-        word-break: break-all;
-      }
-      .stream .cursor { background: var(--accent); color: var(--on-accent); }
-      .members { margin-top: .5rem; }
-      .member { font: 13px/1.7 ui-monospace, Menlo, monospace; }
-      .member .mark { display: inline-block; width: 1.1rem; }
-      .member.ready .mark { color: var(--ok); }
-      .member.open .mark { color: var(--warn); }
-      .member.open { color: var(--muted); }
-      .bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        align-items: baseline;
-        margin-top: .9rem;
-        padding: .6rem .7rem;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        font: 13px/1.6 ui-monospace, Menlo, monospace;
-        min-height: 3rem;
-      }
-      .bar b { font-weight: 600; }
-      .verdict { font-weight: 600; }
-      .verdict.ok { color: var(--ok); }
-      .verdict.warn { color: var(--warn); }
-      .verdict.bad { color: var(--bad); }
-      .retry {
-        margin-top: .7rem;
-        border: 1px solid var(--warn);
-        border-radius: 8px;
-        padding: .6rem .7rem;
-        background: transparent;
-      }
-      .retry h2 { color: var(--warn); }
-      /* `hidden` has to win over the display rules above it. */
-      [hidden] { display: none !important; }
-      .paneltitle {
-        font-size: .78rem;
-        letter-spacing: .02em;
-        color: var(--muted);
-        margin: 1.4rem 0 .4rem;
-      }
-      .panelnote { color: var(--muted); margin: 0 0 .7rem; }
-      .surfaces { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-      @media (max-width: 760px) { .surfaces { grid-template-columns: 1fr; } }
-      .surface { min-height: 0; }
-      .surface.wide { grid-column: 1 / -1; }
-      /* The stage panels shout their labels in caps; these are product names
-         (npm, pip, stdio, MoonBit), so they keep their own casing. */
-      .surface h2 {
-        text-transform: none;
-        letter-spacing: .01em;
-        font-size: .82rem;
-        font-weight: 600;
-        color: var(--fg);
-        margin: 0 0 .5rem;
-      }
-      .cmdlbl { color: var(--muted); font-size: .78rem; margin: .55rem 0 .2rem; }
-      pre.cmd {
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: .45rem .55rem;
-        font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      pre.plan { max-height: 13rem; overflow: auto; }
-      .surface p { margin: .55rem 0 0; font-size: .86rem; }
-      .surface p.foot { color: var(--muted); font-size: .8rem; }
-      .card h2.sub { margin-top: .7rem; }
-      textarea, select {
-        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: var(--fg);
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: .45rem .5rem;
-      }
-      textarea { width: 100%; min-height: 5.5rem; resize: vertical; }
-      select { padding: .3rem .4rem; }
-      .row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .4rem;
-        align-items: center;
-        margin-top: .55rem;
-      }
-      .row label { color: var(--muted); font-size: .8rem; }
-      .meta { color: var(--muted); font-size: .82rem; margin-top: .5rem; }
-      footer { margin-top: 1.6rem; color: var(--muted); font-size: .82rem; }
-      code { font: 12px ui-monospace, Menlo, monospace; }
-    </style>
     <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./layout.css" />
+    <link rel="stylesheet" href="./replay.css" />
   </head>
   <body>
-    <main>
-      <header class="demo-brand">
-        <img src="./logo.jpg" alt="LIWENJSON 桃花橘猫标识" />
-        <a href="./index.html">LIWENJSON</a>
-      </header>
-      <h1>LIWENJSON Live <small>Don't wait for valid JSON.</small></h1>
-      <p class="lead">
-        模型是一个码元一个码元写 JSON 的。左边是它已经写出来的内容，右边是 LIWENJSON
-        现在就已经知道的结构 —— 以及现在能不能安全执行。
-      </p>
-      <p class="label">
-        还有接入演示 · <a href="./mcp.html">mcp.html</a> —— 一行 MCP 配置与真实的
-        <code>liwenjson_gate</code> 拒绝 → 重试。返回 <a href="./index.html">演示目录</a>。
-      </p>
-
-      <div class="tabs" id="tabs"></div>
-
-      <div class="grid" id="stage-grid">
-        <section class="card stream">
-          <h2>LLM stream</h2>
-          <pre id="stream">—</pre>
-        </section>
-        <section class="card">
-          <h2>Live structure</h2>
-          <pre id="structure">—</pre>
-          <div class="members" id="members"></div>
-        </section>
-      </div>
-
-      <div class="bar" id="bar">
-        <span>exactness <b id="exactness">—</b></span>
-        <span>ambiguity <b id="ambiguity">—</b></span>
-        <span>syntax ready <b id="syntax">—</b></span>
-        <span>schema ready <b id="schema">—</b></span>
-        <span class="verdict" id="verdict">—</span>
-      </div>
-
-      <section class="retry" id="retry" hidden>
-        <h2>Refused — handed back to the model</h2>
-        <pre id="prompt">—</pre>
-      </section>
-
-      <p class="meta" id="meta">—</p>
-
-      <section id="surfaces" hidden>
-        <h2 class="paneltitle">接入面 · 五种接入方式，同一个引擎</h2>
-        <p class="panelnote">
-          五条接入面：MCP 一行 <code>claude mcp add</code>、<code>liwenjson serve</code>
-          一个长驻进程、两个语言包与 MoonBit 库都从注册表装。<b>1.5.4 已发布到四个渠道</b>：
-          GitHub Release、npm 与 PyPI 上的 <code>liwenjson</code>（2026-11-27，CI 全绿后打标签，Release 带 8 个产物）、
-          mooncakes 上的 <code>zhanshishan/liwenjson@0.16.0</code>（同日，平台只接受
-          <code>0.x.y</code>，所以对应号与 GitHub 标签不同）。
-        </p>
-        <div class="surfaces" id="surface-list"></div>
-        <p class="meta">
-          安全默认：库默认 <code>permissive</code>（显示通道该尽量修）；MCP 的
-          <code>liwenjson_gate</code> 默认 <code>agent</code>（不给 profile 也不会替模型猜）；
-          库与 <code>serve</code> 的执行路径必须显式传 <code>profile="agent"</code> 或
-          <code>"execution"</code>，否则这道门只是建议。
-        </p>
-
-        <h2 class="paneltitle">粘一个工具的 inputSchema，当场看这道门怎么判</h2>
-        <p class="panelnote">
-          左边就是工具声明里已有的 <code>inputSchema</code>，右边是模型这次写出来的参数；
-          两个值直接喂给页面里这份 <code>liwenjson.js</code>，不是预写的结果。
-        </p>
-        <div class="grid">
-          <section class="card">
-            <h2>Tool declaration (JSON Schema)</h2>
-            <textarea id="tool-schema" spellcheck="false"></textarea>
-            <h2 class="sub">Model output</h2>
-            <textarea id="model-args" spellcheck="false"></textarea>
-            <div class="row">
-              <label for="policy">policy</label>
-              <select id="policy">
-                <option value="agent">agent</option>
-                <option value="execution">execution</option>
-                <option value="interactive">interactive</option>
-                <option value="permissive">permissive</option>
-                <option value="strict">strict</option>
-              </select>
-              <button id="run-analyze">试一下</button>
-            </div>
-            <div class="row">
-              <button data-preset="truncated">预设：截断的参数 → E010 拒绝</button>
-              <button data-preset="whole">预设：补齐的参数 → 放行</button>
-              <button data-preset="ref">预设：不支持的关键字 → E070</button>
-            </div>
-          </section>
-          <section class="card">
-            <h2>Decision</h2>
-            <div class="bar" id="plan-bar">
-              <span>decision <b id="p-decision">—</b></span>
-              <span>executable <b id="p-executable">—</b></span>
-              <span>exactness <b id="p-exactness">—</b></span>
-              <span>ambiguity <b id="p-ambiguity">—</b></span>
-              <span class="verdict" id="p-verdict">—</span>
-            </div>
-            <pre id="p-retry" hidden></pre>
-            <pre class="plan" id="p-plan">—</pre>
-          </section>
+    <a class="skip" href="#main">跳到回放</a>
+    <header class="site-header">
+      <div class="site-header-inner shell">
+        <a class="site-brand" href="./index.html">
+          <img src="./logo.jpg" alt="" width="34" height="34" />
+          <span>LIWENJSON</span>
+        </a>
+        <nav class="site-nav" aria-label="演示页面">
+          <a href="./index.html">工作台</a>
+          <a href="./live.html" aria-current="page">流式回放</a>
+          <a href="./mcp.html">MCP 接入</a>
+        </nav>
+        <div class="site-tools">
+          <a href="https://github.com/wenhuang2333/LIWENJSON">GitHub</a>
+          <button id="theme-toggle" type="button">跟随系统</button>
         </div>
-        <p class="meta" id="plan-meta">—</p>
-      </section>
+      </div>
+    </header>
+    <main class="shell" id="main">
+      <header class="page-intro">
+        <div>
+          <h1>流式回放</h1>
+          <p>逐码元观察模型输出、部分结构和字段定稿，比较当前前缀与完整参数的检查结果。</p>
+        </div>
+        <figure class="brand-art intro-art" aria-hidden="true">
+          <img src="./logo.jpg" alt="" width="357" height="357" />
+        </figure>
+      </header>
 
-      <footer>
-        页面里的每一帧都来自同一个 <code>@liwenjson.PartialParser</code> 与
-        <code>@liwenjson.analyze</code>，用 MoonBit 编译成的
-        <code>liwenjson.js</code> 在浏览器里直接跑；没有第二个解析器，也没有为演示写的特例。
-        “schema ready”是声明过的必填参数全部定稿时消耗的输入比例，“execution ready”
-        是在此基础上确认当前前缀没有第二种读法。语法本身要到流的末尾才闭合 ——
-        这正是本项目想说的事：<b>不要等合法 JSON，要问我已经知道了什么。</b>
-      </footer>
+      <div class="replay-layout">
+        <aside class="scene-panel" aria-labelledby="scene-list-title">
+          <h2 id="scene-list-title">选择场景<span class="cat-mark" aria-hidden="true"><i></i></span></h2>
+          <div class="controls" id="tabs" role="group" aria-labelledby="scene-list-title"></div>
+        </aside>
+        <div class="replay-content">
+
+          <section class="page-section desk" id="replay" aria-labelledby="scenario-title">
+            <div class="replay-tools line-head">
+              <h2 id="scenario-title">回放场景</h2>
+              <div id="attempts" class="controls" role="group" aria-label="模型输出轮次"></div>
+              <code id="scenario-declaration"></code>
+            </div>
+            <div class="replay-tools controls">
+              <button id="replay-play" type="button" class="primary" aria-pressed="false">播放</button>
+              <button id="replay-back" type="button" aria-label="后退一码元">−1</button>
+              <button id="replay-step" type="button" aria-label="前进一码元">+1</button>
+              <button id="replay-start" type="button">起点</button>
+              <button id="replay-end" type="button">终点</button>
+              <div class="controls replay-speed">
+                <label for="replay-speed">速度</label>
+                <select id="replay-speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </div>
+            </div>
+            <div class="replay-tools controls replay-progress">
+              <label for="replay-range">输入进度</label>
+              <input id="replay-range" type="range" min="0" max="0" value="0" />
+              <output id="replay-position" aria-live="off" for="replay-range">0 / 0 码元</output>
+            </div>
+            <div class="panel-grid replay-stage" id="stage-grid">
+              <section class="pane">
+                <h3>已接收的原文</h3>
+                <pre id="stream">尚未接收输入</pre>
+              </section>
+              <section class="pane">
+                <h3>结构快照</h3>
+                <pre id="structure">尚无快照</pre>
+                <div class="members" id="members" aria-label="字段状态"></div>
+              </section>
+            </div>
+            <div class="replay-status" id="bar">
+              <div class="line-head">
+                <h3>前缀判定</h3>
+                <span id="verdict">—</span>
+              </div>
+              <dl class="status-grid">
+                <div><dt>精确度</dt><dd id="exactness">—</dd></div>
+                <div><dt>歧义</dt><dd id="ambiguity">—</dd></div>
+                <div><dt>语法就绪</dt><dd id="syntax">—</dd></div>
+                <div><dt>字段定稿</dt><dd id="settled">—</dd></div>
+                <div><dt>Schema 就绪</dt><dd id="schema">—</dd></div>
+              </dl>
+              <p id="meta">—</p>
+              <section id="retry" hidden aria-labelledby="retry-title">
+                <div class="line-head">
+                  <h3 id="retry-title">重试提示</h3>
+                  <div class="controls">
+                    <button type="button" data-copy="prompt">复制提示</button>
+                    <button type="button" id="replay-retry">查看模型重发</button>
+                  </div>
+                </div>
+                <pre id="prompt"></pre>
+              </section>
+            </div>
+          </section>
+
+          <section class="page-section" id="surfaces" hidden aria-labelledby="surfaces-title">
+            <h2 id="surfaces-title">接入方式</h2>
+            <p class="section-note">MCP 供模型主动调用。强制检查需要宿主介入，并在最终校验后授权派发。</p>
+            <div id="surface-list"></div>
+            <h2 id="schema-title">用工具声明检查参数</h2>
+            <div class="desk panel-grid" aria-labelledby="schema-title">
+              <section class="pane">
+                <label class="field-label" for="tool-schema">工具声明（JSON Schema 子集）</label>
+                <textarea id="tool-schema" spellcheck="false"></textarea>
+                <label class="field-label" for="model-args">模型输出</label>
+                <textarea id="model-args" spellcheck="false"></textarea>
+                <div class="controls">
+                  <label for="policy">档位</label>
+                  <select id="policy">
+                    <option value="agent">agent</option>
+                    <option value="execution">execution</option>
+                    <option value="interactive">interactive</option>
+                    <option value="permissive">permissive</option>
+                    <option value="strict">strict</option>
+                  </select>
+                  <button type="button" class="primary" id="run-analyze">检查参数</button>
+                </div>
+                <div class="controls" role="group" aria-label="预设参数">
+                  <button type="button" data-preset="truncated">截断参数</button>
+                  <button type="button" data-preset="whole">完整参数</button>
+                  <button type="button" data-preset="ref">不支持的关键字</button>
+                </div>
+              </section>
+              <section class="pane">
+                <h3 id="p-verdict" role="status">等待检查</h3>
+                <dl class="status-grid">
+                  <div><dt>decision</dt><dd id="p-decision">—</dd></div>
+                  <div><dt>executable</dt><dd id="p-executable">—</dd></div>
+                  <div><dt>exactness</dt><dd id="p-exactness">—</dd></div>
+                  <div><dt>ambiguity</dt><dd id="p-ambiguity">—</dd></div>
+                </dl>
+                <p id="plan-meta"></p>
+                <pre id="p-retry" hidden></pre>
+                <details open><summary>决策计划</summary><pre id="p-plan">—</pre></details>
+              </section>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <p class="notice">就绪比例根据整个录制样本计算。前缀判定可能随新输入改变，实际派发仍取决于提供商终态、最终校验和宿主授权。</p>
+      <noscript><p class="notice bad">回放需要启用 JavaScript。</p></noscript>
     </main>
-
-    <script>
-      // Host hooks: the MoonBit bundle calls these from its main function.
-      globalThis.liwenjsonRegister1 = function (name, fn) {
-        globalThis.liwenjson = globalThis.liwenjson || {};
-        globalThis.liwenjson[name] = fn;
-      };
-      globalThis.liwenjsonRegister2 = globalThis.liwenjsonRegister1;
-      globalThis.liwenjsonRegister3 = globalThis.liwenjsonRegister1;
-    </script>
-    <script src="./liwenjson.js"></script>
-    <script>
-      const $ = (id) => document.getElementById(id);
-      // The bundle is optional. The page is a static file: it is opened from
-      // file:// as well as over HTTP, and liwenjson.js may be missing or
-      // blocked. The static content — the four scenario tabs and the access
-      // surfaces — must still render, so nothing here may throw.
-      const engine = globalThis.liwenjson || null;
-      const live =
-        engine && typeof engine.live === "function" ? engine.live : null;
-
-      // Each scenario is a self-healing loop: the model's answers, in order.
-      // The third one is the point of the whole page: the gate accepts a
-      // cosmetic repair because it removes a reading instead of adding one.
-      const longTail = JSON.stringify({ query: "MoonBit", limit: 10, note: "…" });
-      const scenarios = [
-        {
-          tab: "截断的参数 → E010 → 重试",
-          tool: "search",
-          schema: "{!query:string,!limit:integer}",
-          attempts: ['{"query":"MoonBit","limit":', '{"query":"MoonBit","limit":10}'],
-        },
-        {
-          tab: "歧义 → E011 → 重试",
-          tool: "spell_check",
-          schema: "{!words:[string]}",
-          attempts: ['{"words":["colour" "color"]}', '{"words":["colour","color"]}'],
-        },
-        {
-          tab: "只有一个读法：直接通过",
-          tool: "search",
-          schema: "{!query:string,!limit:integer}",
-          attempts: ['{"query":"MoonBit" "limit":10}'],
-        },
-        {
-          tab: "更长的流：19% 就可以停",
-          tool: "search",
-          schema: "{!query:string,!limit:integer}",
-          attempts: [
-            JSON.stringify({
-              query: "MoonBit",
-              limit: 10,
-              note: "x".repeat(120),
-            }),
-          ],
-        },
-      ];
-
-      // The five ways in, each with the exact line a judge can copy. Every
-      // command here was run from a repository checkout; the two packages are
-      // installed by path because they are not on a registry.
-      const surfaces = [
-        {
-          id: "mcp",
-          title: "MCP · 模型主动调用",
-          cmd: "claude mcp add liwenjson -- liwenjson mcp",
-          note:
-            'Claude Code、Cursor、Codex CLI、Gemini CLI、Cline、Windsurf 都能发现：liwenjson_gate（主入口，默认 agent 档） / liwenjson_repair / liwenjson_validate / liwenjson_readiness 四个只读工具，由模型自己决定何时调用。',
-          label: "Cursor / Cline / Windsurf 的 mcp.json",
-          extra: '{"mcpServers":{"liwenjson":{"command":"liwenjson","args":["mcp"]}}}',
-          foot: "也能让 CLI 直接打印：liwenjson mcp --print-config=claude（或 cursor / vscode / codex / windsurf / zed / json）。",
-        },
-        {
-          id: "stdio",
-          title: "stdio 协议 · 宿主应用",
-          cmd: "liwenjson serve",
-          note:
-            "每行一个请求 JSON、每行一个响应 JSON 的长驻协议 v1：任何能起子进程的语言都能用，高频调用与流式场景的首选。",
-          label: "一行请求",
-          extra: '{"id":1,"method":"hello"}',
-        },
-        {
-          id: "npm",
-          title: "npm · Node / TypeScript 宿主",
-          cmd: "npm install liwenjson",
-          note:
-            '装完 import { analyze } from "liwenjson"，在执行工具参数前过闸；与这个页面里跑的是同一份引擎。',
-          label: "用法",
-          extra: 'import { analyze, repair } from "liwenjson";',
-          foot: "已发布到 npm：liwenjson@1.5.4（2026-11-27，dist-tag latest）。包内是 JS 引擎加 liwenjson-mcp 启动器；起 MCP 需要原生引擎在 PATH 上，或用 LIWENJSON_BIN 指过去。",
-        },
-        {
-          id: "pip",
-          title: "pip · Python 宿主（+ HTTP）",
-          cmd: "pip install liwenjson",
-          note:
-            "from liwenjson import Client：Client 复用同一个 liwenjson serve 进程，executable 为 false 时把 retry.prompt 原样回灌模型；装完还带 liwenjson-mcp 与 liwenjson-http。",
-          label: "HTTP facade（n8n / Dify / Coze / 网关）",
-          extra: "liwenjson-http --port 8080",
-          foot: "已发布到 PyPI：liwenjson 1.5.4（2026-11-27，wheel 与 sdist 两份）。wheel 内带四平台原生引擎并按当前平台自动选，装完两个入口即可用。",
-        },
-        {
-          id: "moonbit",
-          title: "MoonBit 库 · 进程内",
-          cmd: "moon add zhanshishan/liwenjson",
-          note:
-            "不想起子进程时直接用库：PartialParser 逐个码元喂，analyze 给出同一份执行门判断。",
-          label: "用法",
-          extra: "let p = @liwenjson.PartialParser::new()",
-          foot: "已发布到 mooncakes：0.16.0 对应本版 1.5.4（2026-11-27；平台只接受 0.x.y，所以对应号与 GitHub 标签不同；从注册表拉回后报 VERSION=1.5.4 / REGISTRY_VERSION=0.16.0）。旧名 zhanshishan/interjson 与 zhanshishan/jsonmend 已标记 deprecated 并指向新名。",
-          wide: true,
-        },
-      ];
-
-      // The panel below the surfaces: a tool declaration in, the gate's
-      // decision out. The two presets are the two interesting shapes — a
-      // declaration the engine understands, and one it refuses to guess at.
-      const presets = {
-        truncated: {
-          schema: {
-            type: "object",
-            properties: { amount: { type: "number" }, currency: { type: "string" } },
-            required: ["amount"],
-          },
-          args: '{"amount":100,"currency":"USD"',
-        },
-        whole: {
-          schema: {
-            type: "object",
-            properties: { amount: { type: "number" }, currency: { type: "string" } },
-            required: ["amount"],
-          },
-          args: '{"amount":100,"currency":"USD"}',
-        },
-        ref: {
-          schema: { $ref: "#/$defs/Invoice" },
-          args: '{"amount":100}',
-        },
-      };
-
-      const state = {
-        index: 0,
-        attempt: 0,
-        upto: 0,
-        timer: null,
-        paused: false,
-        surfaces: false,
-      };
-      const frames = (text) => {
-        const out = [];
-        const step = Math.max(1, Math.round(text.length / 90));
-        for (let i = 0; i <= text.length; i += step) out.push(Math.min(i, text.length));
-        if (out[out.length - 1] !== text.length) out.push(text.length);
-        return out;
-      };
-
-      function renderTabs() {
-        const tabs = $("tabs");
-        tabs.textContent = "";
-        scenarios.forEach((s, i) => {
-          const b = document.createElement("button");
-          b.textContent = s.tab;
-          b.setAttribute("aria-pressed", String(!state.surfaces && i === state.index));
-          b.onclick = () => {
-            state.surfaces = false;
-            state.index = i;
-            restart();
-          };
-          tabs.appendChild(b);
-        });
-        // The fifth tab is not a scenario: it lists the ways in and lets a
-        // judge paste a tool declaration to watch the gate decide.
-        const sb = document.createElement("button");
-        sb.textContent = "接入面";
-        sb.setAttribute("aria-pressed", String(state.surfaces));
-        sb.onclick = () => {
-          state.surfaces = true;
-          showSurfaces();
-        };
-        tabs.appendChild(sb);
-      }
-
-      function paint(frame, attemptText) {
-        $("stream").textContent = attemptText.slice(0, frame.consumed);
-        $("structure").textContent = frame.snapshot || "—";
-        const members = $("members");
-        members.textContent = "";
-        for (const m of frame.members) {
-          const d = document.createElement("div");
-          d.className = "member " + (m.ready ? "ready" : "open");
-          d.innerHTML =
-            '<span class="mark">' + (m.ready ? "✓" : "◐") + "</span>" + m.key;
-          members.appendChild(d);
-        }
-        const plan = frame.schema || frame.plan;
-        $("exactness").textContent = plan.exactness.toUpperCase();
-        $("ambiguity").textContent = plan.ambiguous ? "YES" : "NONE";
-        const pct = (p) => (p < 0 ? "—" : (p / 10).toFixed(1) + "%");
-        $("syntax").textContent = pct(frame.syntax_ready);
-        $("schema").textContent = pct(frame.schema_ready);
-        const v = $("verdict");
-        if (frame.execution_ready) {
-          v.textContent = "EXECUTION: READY";
-          v.className = "verdict ok";
-        } else if (plan.decision === "ambiguous") {
-          v.textContent = "EXECUTION: BLOCKED (two readings)";
-          v.className = "verdict bad";
-        } else if (frame.completeness === "Complete") {
-          v.textContent = "EXECUTION: " + plan.label;
-          v.className = "verdict " + (plan.executable ? "ok" : "bad");
-        } else {
-          v.textContent = "EXECUTION: " + plan.label;
-          v.className = "verdict warn";
-        }
-        $("meta").textContent =
-          "attempt " +
-          (state.attempt + 1) +
-          " · " +
-          frame.consumed +
-          "/" +
-          frame.total +
-          " code units · " +
-          frame.completeness +
-          " · members ready " +
-          frame.ready +
-          "/" +
-          frame.seen +
-          (frame.declared_total
-            ? " · declared " + frame.declared + "/" + frame.declared_total
-            : "");
-      }
-
-      function showRetry(frame) {
-        const retry = $("retry");
-        const plan = frame.schema || frame.plan;
-        if (!plan.executable && plan.retry) {
-          retry.hidden = false;
-          $("prompt").textContent = plan.retry.prompt;
-        } else if (!plan.executable && frame.completeness === "Complete") {
-          retry.hidden = false;
-          $("prompt").textContent =
-            "The output was refused (" + plan.decision + ").";
-        } else {
-          retry.hidden = true;
-        }
-      }
-
-      // ---- the access surfaces -------------------------------------------------
-
-      // One copyable command line, with a copy button next to it.
-      function copyLine(text, id) {
-        const pre = document.createElement("pre");
-        pre.className = "cmd";
-        pre.id = id;
-        pre.textContent = text;
-        const row = document.createElement("div");
-        row.className = "row";
-        const b = document.createElement("button");
-        b.textContent = "复制";
-        b.setAttribute("data-copy", id);
-        row.appendChild(b);
-        return [pre, row];
-      }
-
-      function renderSurfaces() {
-        const list = $("surface-list");
-        list.textContent = "";
-        surfaces.forEach((s) => {
-          const card = document.createElement("div");
-          card.className = "card surface" + (s.wide ? " wide" : "");
-          const h = document.createElement("h2");
-          h.textContent = s.title;
-          card.appendChild(h);
-          copyLine(s.cmd, "cmd-" + s.id).forEach((n) => card.appendChild(n));
-          if (s.extra) {
-            const lbl = document.createElement("div");
-            lbl.className = "cmdlbl";
-            lbl.textContent = s.label;
-            card.appendChild(lbl);
-            copyLine(s.extra, "extra-" + s.id).forEach((n) => card.appendChild(n));
-          }
-          const p = document.createElement("p");
-          p.textContent = s.note;
-          card.appendChild(p);
-          if (s.foot) {
-            const f = document.createElement("p");
-            f.className = "foot";
-            f.textContent = s.foot;
-            card.appendChild(f);
-          }
-          list.appendChild(card);
-        });
-      }
-
-      // Copy without a clipboard permission (file:// has none in some
-      // browsers): select the line instead, so the judge can copy it by hand.
-      $("surface-list").addEventListener("click", async (ev) => {
-        const button = ev.target.closest("[data-copy]");
-        if (!button) return;
-        const node = $(button.dataset.copy);
-        let ok = false;
-        try {
-          await navigator.clipboard.writeText(node.textContent);
-          ok = true;
-        } catch (_) {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          const sel = globalThis.getSelection();
-          if (sel) {
-            sel.removeAllRanges();
-            sel.addRange(range);
-          }
-        }
-        button.textContent = ok ? "已复制" : "已选中，请手动复制";
-        setTimeout(() => (button.textContent = "复制"), 1600);
-      });
-
-      // ---- the gate, on a declaration a judge pastes in -------------------------
-
-      function setPreset(name) {
-        const p = presets[name];
-        if (!p) return;
-        $("tool-schema").value = JSON.stringify(p.schema, null, 2);
-        $("model-args").value = p.args;
-        runAnalyze();
-      }
-
-      function runAnalyze() {
-        const policy = $("policy").value;
-        const planOut = $("p-plan");
-        const retry = $("p-retry");
-        const verdict = $("p-verdict");
-        const reset = () => {
-          $("p-decision").textContent = "—";
-          $("p-executable").textContent = "—";
-          $("p-exactness").textContent = "—";
-          $("p-ambiguity").textContent = "—";
-        };
-        if (!engine || typeof engine.analyze_json_schema !== "function") {
-          reset();
-          verdict.textContent = "引擎未加载";
-          verdict.className = "verdict bad";
-          retry.hidden = true;
-          planOut.textContent = "liwenjson.js 没有加载，这一栏需要它；上面的接入面照着抄即可。";
-          $("plan-meta").textContent = "—";
-          return;
-        }
-        let plan;
-        try {
-          plan = JSON.parse(
-            engine.analyze_json_schema(
-              $("model-args").value,
-              policy,
-              $("tool-schema").value,
-            ),
-          );
-        } catch (e) {
-          reset();
-          verdict.textContent = "分析失败";
-          verdict.className = "verdict bad";
-          retry.hidden = true;
-          planOut.textContent = String(e);
-          $("plan-meta").textContent = "—";
-          return;
-        }
-        if (plan.error && !plan.decision) {
-          // The declaration itself cannot be used. An unsupported JSON Schema
-          // keyword is reported, never silently dropped.
-          reset();
-          $("p-decision").textContent = "声明无法解析";
-          verdict.textContent = "REFUSED (E070)";
-          verdict.className = "verdict bad";
-          retry.hidden = true;
-          planOut.textContent = plan.error;
-          $("plan-meta").textContent =
-            "不支持的 JSON Schema 键会被报出来，而不是被静默丢掉。";
-          return;
-        }
-        $("p-decision").textContent = plan.decision;
-        $("p-executable").textContent = String(plan.executable);
-        $("p-exactness").textContent = plan.exactness;
-        $("p-ambiguity").textContent = plan.ambiguity || "none";
-        if (plan.executable) {
-          verdict.textContent = "EXECUTION: READY";
-          verdict.className = "verdict ok";
-        } else {
-          verdict.textContent = "EXECUTION: BLOCKED";
-          verdict.className = "verdict bad";
-        }
-        if (plan.retry && plan.retry.prompt) {
-          retry.hidden = false;
-          retry.textContent = plan.retry.prompt;
-        } else {
-          retry.hidden = true;
-          retry.textContent = "";
-        }
-        planOut.textContent = JSON.stringify(plan, null, 2);
-        $("plan-meta").textContent =
-          "policy " +
-          policy +
-          " · " +
-          plan.label +
-          (plan.schema_total
-            ? " · schema " + plan.schema_satisfied + "/" + plan.schema_total
-            : "") +
-          (plan.error ? " · " + plan.error.code : "") +
-          (plan.executable
-            ? " · 宿主可以执行"
-            : " · 把 retry.prompt 原样回灌模型");
-      }
-
-      for (const b of document.querySelectorAll("[data-preset]")) {
-        b.addEventListener("click", () => setPreset(b.dataset.preset));
-      }
-      $("tool-schema").addEventListener("input", runAnalyze);
-      $("model-args").addEventListener("input", runAnalyze);
-      $("policy").addEventListener("change", runAnalyze);
-      $("run-analyze").addEventListener("click", runAnalyze);
-
-      function showStage() {
-        $("stage-grid").hidden = false;
-        $("bar").hidden = false;
-        $("meta").hidden = false;
-        $("surfaces").hidden = true;
-      }
-
-      function showSurfaces() {
-        clearTimeout(state.timer);
-        state.paused = true;
-        $("stage-grid").hidden = true;
-        $("bar").hidden = true;
-        $("retry").hidden = true;
-        $("meta").hidden = true;
-        $("surfaces").hidden = false;
-        renderTabs();
-        runAnalyze();
-      }
-
-      function tick() {
-        if (!live) {
-          $("meta").textContent =
-            "引擎 bundle（liwenjson.js）没有加载：流式场景不可用，「接入面」一栏仍然可以照着抄。";
-          return;
-        }
-        const scenario = scenarios[state.index];
-        const text = scenario.attempts[state.attempt];
-        const steps = frames(text);
-        if (state.upto >= steps.length) {
-          // The attempt is finished. If the gate refused, show the feedback and
-          // move to the model's next answer; otherwise the tool runs.
-          const last = JSON.parse(live(text, text.length, scenario.schema));
-          showRetry(last);
-          if (!(last.schema || last.plan).executable && state.attempt + 1 < scenario.attempts.length) {
-            state.attempt += 1;
-            state.upto = 0;
-            state.timer = setTimeout(tick, 1200);
-            return;
-          }
-          state.paused = true;
-          $("meta").textContent += (last.schema || last.plan).executable
-            ? " · tool executed"
-            : " · gave up";
-          return;
-        }
-        const upto = steps[state.upto];
-        state.upto += 1;
-        const frame = JSON.parse(live(text, upto, scenario.schema));
-        paint(frame, text);
-        showRetry(frame);
-        state.timer = setTimeout(tick, 26);
-      }
-
-      function restart() {
-        clearTimeout(state.timer);
-        state.attempt = 0;
-        state.upto = 0;
-        state.paused = false;
-        $("retry").hidden = true;
-        $("prompt").textContent = "—";
-        showStage();
-        renderTabs();
-        tick();
-      }
-
-      renderSurfaces();
-      setPreset("truncated");
-      renderTabs();
-      restart();
-    </script>
+    <footer class="site-footer">
+      <div class="shell footer-row">
+        <span>LIWENJSON · Apache-2.0</span>
+        <a href="./index.html#readiness">字段就绪曲线</a>
+        <a href="https://github.com/wenhuang2333/LIWENJSON/blob/main/code/docs/PROTOCOL.md">流式协议</a>
+      </div>
+    </footer>
+    <div id="copy-feedback" class="copy-feedback" role="status"></div>
+    <script defer src="./common.js"></script>
+    <script defer src="./liwenjson.js"></script>
+    <script defer src="./replay.js"></script>
   </body>
 </html>

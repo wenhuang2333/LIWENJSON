@@ -1,8 +1,7 @@
 # Demo media generation
 
-Every image and recording under `static/demo/` is generated from the current
-tree; none of it is hand-drawn. This directory holds the generators, so a new
-release can refresh the media instead of shipping a picture of an older build.
+This directory contains the generators for the demo screenshots and recordings.
+The media currently linked in the demo directory records the earlier layout.
 
 ```bash
 bash code/tests/media/refresh.sh
@@ -24,9 +23,8 @@ and derives `live-demo.gif` from the live segment.
 
 Requirements: Python 3, Playwright with Chromium (`pip install playwright &&
 playwright install chromium`), and `ffmpeg`. CI does not run the recording
-steps; it runs the bundle smoke test and the page checks that do not need a
-browser. The release checklist runs `refresh.sh` once before tagging, so
-`static/demo/` never contains media from a previous version.
+steps. It runs the bundle smoke test and the browser console checks.
+The release checklist calls for refreshing the media before tagging.
 
 `mcp-claude-session.txt` is the exception: it is a byte-for-byte transcript of
 a real session, recorded before the LIWENJSON rename, and is kept as textual

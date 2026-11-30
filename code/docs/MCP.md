@@ -670,7 +670,7 @@ is the one that can pass the gate; host authorization still applies:
 }
 ```
 
-The loop is the whole interface: execute only when `executable` is `true` and the host independently authorizes the call; otherwise send `retry.prompt` back and retry only when `retry.auto_retry` is true. A conforming host binds the checked value to the actual dispatched arguments and applies the same rule to every tool call, not just to the ones where the model remembered to ask.
+Dispatch requires `executable: true`, independent host authorization, and a binding between the checked value and the actual arguments. On refusal, request one re-emission using `retry.prompt` when `refusal.auto_retry` is true. Check the new arguments before dispatch. Apply this contract to every tool call.
 
 ## JSON-RPC error codes
 

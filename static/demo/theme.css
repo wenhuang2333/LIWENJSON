@@ -1,165 +1,97 @@
-/* LIWENJSON 演示页共用主题。
-   色板取自 static/demo/logo.jpg（桃花、橘猫、枝干、宣纸）：
-   --logo-* 是两套原始取色（浅 / 深），下面一组语义别名由它们派生，
-   三个页面只用语义别名，不再各自写颜色。 */
-
+/* Butter paper and cat-yellow surfaces, with branch-colored structure. */
 :root {
   color-scheme: light;
-
-  --logo-paper: #f8f2e8;
-  --logo-panel: #fffaf1;
-  --logo-panel-2: #f4eadd;
-  --logo-code: #f7f0e4;
-  --logo-ink: #2f2825;
-  --logo-muted: #77695f;
-  --logo-line: #ded2c3;
-  --logo-line-strong: #c8b7a5;
-  --logo-blossom: #b95d76;
-  --logo-blossom-ink: #98475f;
-  --logo-cat: #a8651f;
-  --logo-cat-bright: #e0a25c;
-  --logo-moss: #5c7f4c;
-  --logo-cinnabar: #b03a2e;
-  --logo-indigo: #4a6b8a;
-  --logo-on-accent: #fffaf1;
+  --bg: #f9edbd;
+  --panel: #fff6d4;
+  --panel-2: #f5e5a7;
+  --code-bg: #fff9e6;
+  --hero-bg: #f7df83;
+  --honey: #f4ce5e;
+  --line: #d8c589;
+  --line-strong: #a68d51;
+  --ink: #23302a;
+  --bark: #503c2e;
+  --muted: #645339;
+  --accent: #e7a3ac;
+  --accent-ink: #72424d;
+  --accent-soft: #f5e3d4;
+  --canopy: #232e28;
+  --canopy-line: #4c5544;
+  --canopy-text: #fff1bd;
+  --on-accent: #241e12;
+  --ok: #36562f;
+  --ok-soft: #e7ebc1;
+  --warn: #805011;
+  --warn-soft: #f7e5a9;
+  --bad: #893f3b;
+  --bad-soft: #f7e0ca;
+  --info: #3c565b;
+  --info-soft: #e5e9d0;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-
-  --logo-paper: #1f1814;
-  --logo-panel: #2a211c;
-  --logo-panel-2: #251c18;
-  --logo-code: #211a16;
-  --logo-ink: #f3e9dc;
-  --logo-muted: #bda99b;
-  --logo-line: #463832;
-  --logo-line-strong: #614d45;
-  --logo-blossom: #eaa8b8;
-  --logo-blossom-ink: #f4c3ce;
-  --logo-cat: #e8b071;
-  --logo-cat-bright: #f0c48a;
-  --logo-moss: #a7c28d;
-  --logo-cinnabar: #e0705f;
-  --logo-indigo: #9fb8d1;
-  --logo-on-accent: #241318;
+  --bg: #272c23;
+  --panel: #353628;
+  --panel-2: #443d25;
+  --code-bg: #252a23;
+  --hero-bg: #504525;
+  --honey: #f4ce5e;
+  --line: #615938;
+  --line-strong: #a48d50;
+  --ink: #f9ecc4;
+  --bark: #e3c59d;
+  --muted: #ccbe98;
+  --accent: #e7a3ac;
+  --accent-ink: #f1b9c2;
+  --accent-soft: #523e37;
+  --canopy: #202822;
+  --canopy-line: #4c5544;
+  --canopy-text: #fff1bd;
+  --on-accent: #241e12;
+  --ok: #c0d79d;
+  --ok-soft: #3a452c;
+  --warn: #f3d28a;
+  --warn-soft: #4c3d26;
+  --bad: #ffaaa0;
+  --bad-soft: #4f3830;
+  --info: #bad2d0;
+  --info-soft: #36433a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-
-    --logo-paper: #1f1814;
-    --logo-panel: #2a211c;
-    --logo-panel-2: #251c18;
-    --logo-code: #211a16;
-    --logo-ink: #f3e9dc;
-    --logo-muted: #bda99b;
-    --logo-line: #463832;
-    --logo-line-strong: #614d45;
-    --logo-blossom: #eaa8b8;
-    --logo-blossom-ink: #f4c3ce;
-    --logo-cat: #e8b071;
-    --logo-cat-bright: #f0c48a;
-    --logo-moss: #a7c28d;
-    --logo-cinnabar: #e0705f;
-    --logo-indigo: #9fb8d1;
-    --logo-on-accent: #241318;
+    --bg: #272c23;
+    --panel: #353628;
+    --panel-2: #443d25;
+    --code-bg: #252a23;
+    --hero-bg: #504525;
+    --ink: #f9ecc4;
+    --bark: #e3c59d;
+    --muted: #ccbe98;
+    --line: #615938;
+    --line-strong: #a48d50;
+    --accent-ink: #f1b9c2;
+    --accent-soft: #523e37;
+    --canopy: #202822;
+    --ok: #c0d79d;
+    --ok-soft: #3a452c;
+    --warn: #f3d28a;
+    --warn-soft: #4c3d26;
+    --bad: #ffaaa0;
+    --bad-soft: #4f3830;
+    --info: #bad2d0;
+    --info-soft: #36433a;
   }
 }
 
-:root {
-  --bg: var(--logo-paper);
-  --panel: var(--logo-panel);
-  --panel-2: var(--logo-panel-2);
-  --code-bg: var(--logo-code);
-  --ink: var(--logo-ink);
-  --muted: var(--logo-muted);
-  --line: var(--logo-line);
-  --line-strong: var(--logo-line-strong);
-  --accent: var(--logo-blossom);
-  --accent-ink: var(--logo-blossom-ink);
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --ok: var(--logo-moss);
-  --ok-soft: color-mix(in srgb, var(--ok) 15%, transparent);
-  --warn: var(--logo-cat);
-  --warn-soft: color-mix(in srgb, var(--warn) 15%, transparent);
-  --bad: var(--logo-cinnabar);
-  --bad-soft: color-mix(in srgb, var(--bad) 12%, transparent);
-  --info: var(--logo-indigo);
-  --info-soft: color-mix(in srgb, var(--info) 12%, transparent);
-  --cat: var(--logo-cat-bright);
-  --on-accent: var(--logo-on-accent);
-  --shadow:
-    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
-    0 16px 36px -24px color-mix(in srgb, var(--ink) 34%, transparent);
-}
-
-/* 宣纸底：纸纹 + 桃花、橘猫、淡草绿三处淡淡晕开，随主题取色自动变浅。 */
-body {
-  color: var(--ink);
-  background-color: var(--bg);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.055'/%3E%3C/svg%3E"),
-    radial-gradient(1100px 460px at 12% -12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
-    radial-gradient(780px 420px at 88% 6%, color-mix(in srgb, var(--cat) 12%, transparent), transparent 58%),
-    radial-gradient(900px 520px at 50% 105%, color-mix(in srgb, var(--ok) 10%, transparent), transparent 60%);
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-  background-size: 160px 160px, auto, auto, auto;
-}
-
-/* 滚动条、选区与标识都走同一套色板，不留浏览器默认的灰。 */
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) var(--panel-2);
 }
 
-::-webkit-scrollbar { width: 11px; height: 11px; }
-::-webkit-scrollbar-track { background: var(--panel-2); }
-::-webkit-scrollbar-corner { background: var(--panel-2); }
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-  border: 3px solid var(--panel-2);
-}
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-
 ::selection {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
-  color: var(--ink);
-}
-
-/* 窄屏下主题按钮不许被挤成竖排；规则表的「试用」同理。 */
-#theme-toggle { flex: none; white-space: nowrap; }
-button[data-rule-try] { white-space: nowrap; }
-
-/* 标识：三个页面共用同一枚 logo 与同一套品牌区排版。 */
-.brand-logo,
-.demo-brand img {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 1px solid var(--line-strong);
-  box-shadow:
-    0 0 0 3px var(--accent-soft),
-    0 8px 20px -10px color-mix(in srgb, var(--accent) 60%, transparent);
-  background: var(--panel);
-}
-
-.demo-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 1.1rem;
-}
-
-.demo-brand a {
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.demo-brand a:hover {
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }

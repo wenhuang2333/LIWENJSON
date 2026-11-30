@@ -177,13 +177,24 @@ def main():
         page.goto(live.as_uri())
         page.wait_for_function("() => globalThis.liwenjson && globalThis.liwenjson.live")
         page.wait_for_timeout(800)
-        tabs = page.locator("#tabs button")
+        tabs = page.locator("#tabs button[data-scene]")
         n = tabs.count()
+
+        def play_attempt() -> None:
+            page.click("#replay-play")
+            page.wait_for_function(
+                """() => {
+                    const progress = document.getElementById('replay-range');
+                    const play = document.getElementById('replay-play');
+                    return progress.value === progress.max && play.getAttribute('aria-pressed') === 'false';
+                }""",
+                timeout=30000,
+            )
+
         for i in range(n):
             tabs.nth(i).click()
-            # wait for the page's own state machine to finish the scenario
-            page.wait_for_function("() => state.paused === true", timeout=30000)
-            page.wait_for_timeout(6000)
+            play_attempt()
+            page.wait_for_timeout(2200)
             shown = page.evaluate(
                 """() => ({verdict: document.getElementById('verdict').textContent,
                            exactness: document.getElementById('exactness').textContent,
@@ -199,6 +210,11 @@ def main():
                   f" schema_ready={shown['schema']}")
             print(f"      retry panel: {shown['retry'][:96]}")
             print(f"      {shown['meta']}")
+            retry = page.locator("#replay-retry")
+            if retry.is_visible():
+                retry.click()
+                play_attempt()
+                page.wait_for_timeout(2200)
         page.wait_for_timeout(1200)
         video = page.video
         ctx.close()

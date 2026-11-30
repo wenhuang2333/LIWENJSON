@@ -365,7 +365,7 @@ function deltas(input, upto) {
  * JavaScript number conversion does not preserve the engine's exact JSON text.
  */
 function gate(input, options = {}) {
-  return analyze(input, { profile: "agent", ...options });
+  return analyze(input, { ...options, profile: options?.profile || "agent" });
 }
 
 module.exports = {

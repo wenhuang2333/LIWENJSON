@@ -497,7 +497,7 @@ fn mcp_tools() -> Json {
     mcp_tool(
       "liwenjson_gate",
       "Gate: do these arguments pass?",
-      "The execution gate for LLM output. Call this before executing tool arguments or trusting structured output. Returns decision, executable, exactness, ambiguity, schema satisfaction, the checked value, and a retry hint. `executable: true` means the arguments pass the current JSON and supplied declaration checks; it does not grant business authorization. Bind `value` to the actual dispatched arguments and authorize independently. If `executable` is false, do not execute; retry only when `retry.auto_retry` is true.",
+      "The execution gate for LLM output. Call this before executing tool arguments or trusting structured output. Returns decision, executable, exactness, ambiguity, schema satisfaction, the checked value, and a retry hint. `executable: true` means the arguments pass the current JSON and supplied declaration checks; it does not grant business authorization. Bind `value` to the actual dispatched arguments and authorize independently. If `executable` is false, block dispatch. Request at most one retry when `refusal.auto_retry` is true, then check the new arguments.",
       [
         ("text", mcp_text_schema()),
         ("profile", mcp_profile_schema()),
@@ -558,7 +558,7 @@ fn mcp_instructions() -> String {
     "LIWENJSON is a local execution gate for model output. It runs on this machine over stdio and performs no network requests.",
     "", "Before executing tool arguments or trusting structured output, call `liwenjson_gate` with the raw argument text and the tool's inputSchema as `schema_json`.",
     "- `executable: true` means the arguments pass the current JSON and supplied declaration checks; `value` is the checked object, not a business authorization.",
-    "- Bind `value` to the actual dispatched arguments and obtain host authorization. On `executable: false`, do not dispatch; retry only when `retry.auto_retry` is true.",
+    "- Bind `value` to the actual dispatched arguments and obtain host authorization. On `executable: false`, block dispatch. Request at most one retry when `refusal.auto_retry` is true, then check the new arguments.",
     "", "`liwenjson_repair` returns repaired text, `liwenjson_validate` reports legality without repairing, and `liwenjson_readiness` reports when streaming fields become final.",
   ]
   let sb = StringBuilder()
