@@ -8,55 +8,12 @@
       name="description"
       content="LIWENJSON 交互控制台：本地 MCP 执行门、22 条修复规则、五种安全档位、执行门判定、流式部分解析、深度预算、字段就绪曲线与 CLI。页面里每一次判定与修复都由 MoonBit 编译出的 liwenjson.js 现场完成。"
     />
+    <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+    <link rel="apple-touch-icon" href="./logo.jpg" />
     <style>
+      /* 配色令牌在 ./theme.css（取自 logo.jpg 的水墨色板），这里只放本页结构变量。 */
       :root {
-        color-scheme: light;
-        --bg: #f5f7fa;
-        --bg-glow: rgba(15, 118, 110, 0.07);
-        --panel: #ffffff;
-        --panel-2: #f9fbfc;
-        --code-bg: #f1f4f8;
-        --ink: #0e1620;
-        --muted: #5a6878;
-        --line: #e1e7ee;
-        --line-strong: #c8d3e0;
-        --accent: #0f766e;
-        --accent-ink: #0b5c56;
-        --accent-soft: rgba(15, 118, 110, 0.1);
-        --ok: #15803d;
-        --ok-soft: rgba(21, 128, 61, 0.11);
-        --warn: #b45309;
-        --warn-soft: rgba(180, 83, 9, 0.12);
-        --bad: #be123c;
-        --bad-soft: rgba(190, 18, 60, 0.11);
-        --info: #1d4ed8;
-        --info-soft: rgba(29, 78, 216, 0.1);
-        --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 14px 34px -22px rgba(16, 24, 40, 0.35);
         --radius: 14px;
-      }
-      html[data-theme="dark"] {
-        color-scheme: dark;
-        --bg: #090d12;
-        --bg-glow: rgba(45, 212, 191, 0.08);
-        --panel: #111823;
-        --panel-2: #0d141d;
-        --code-bg: #0b1119;
-        --ink: #e6eef7;
-        --muted: #8da0b4;
-        --line: #1e2937;
-        --line-strong: #2d3b4d;
-        --accent: #2dd4bf;
-        --accent-ink: #5eead4;
-        --accent-soft: rgba(45, 212, 191, 0.12);
-        --ok: #4ade80;
-        --ok-soft: rgba(74, 222, 128, 0.14);
-        --warn: #fbbf24;
-        --warn-soft: rgba(251, 191, 36, 0.14);
-        --bad: #fb7185;
-        --bad-soft: rgba(251, 113, 133, 0.14);
-        --info: #93b4fd;
-        --info-soft: rgba(147, 180, 253, 0.14);
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(0, 0, 0, 0.85);
       }
       *,
       *::before,
@@ -68,9 +25,6 @@
       }
       body {
         margin: 0;
-        background:
-          radial-gradient(1100px 420px at 12% -8%, var(--bg-glow), transparent 62%),
-          var(--bg);
         color: var(--ink);
         font: 15px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
           "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -97,12 +51,6 @@
       .top-inner { display: flex; align-items: center; gap: 14px; padding: 9px 20px; max-width: 1180px; margin: 0 auto; }
       .brand { display: flex; align-items: center; gap: 9px; color: inherit; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
       .brand:hover { text-decoration: none; }
-      .brand .mark {
-        display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px;
-        background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #0ea5e9));
-        color: #fff; font: 700 13px/1 ui-monospace;
-      }
-      html[data-theme="dark"] .brand .mark { color: #04211e; }
       .brand small { color: var(--muted); font-weight: 500; font-size: .78rem; }
       nav.links { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
       nav.links::-webkit-scrollbar { display: none; }
@@ -127,10 +75,8 @@
         padding: .38rem .7rem; transition: border-color .15s, color .15s, background .15s;
       }
       button:hover { border-color: var(--accent); color: var(--accent); }
-      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-      html[data-theme="dark"] button.primary { color: #04211e; }
-      button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
-      html[data-theme="dark"] button.primary:hover { color: #04211e; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+      button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); }
       button.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
       button[aria-pressed="true"], button.active {
         border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
@@ -263,7 +209,7 @@
       .bar-row .name { color: var(--muted); overflow-wrap: anywhere; }
       .bar-row .val { text-align: right; color: var(--muted); }
       .bar { height: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--code-bg); overflow: hidden; }
-      .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #38bdf8)); }
+      .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--cat))); }
       .timeline { position: relative; height: 42px; margin: 22px 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); }
       .timeline .tick { position: absolute; top: 7px; bottom: 7px; width: 2px; background: var(--accent); border-radius: 2px; }
       .timeline .tick.ok { background: var(--ok); }
@@ -303,13 +249,14 @@
         color: var(--warn); border-radius: 12px; padding: 10px 12px; margin: 18px 0 0; font-size: .88rem;
       }
     </style>
+    <link rel="stylesheet" href="./theme.css" />
   </head>
   <body>
     <a class="skip" href="#workbench">跳到工作台</a>
     <header class="top">
       <div class="top-inner">
         <a class="brand" href="#top">
-          <span class="mark" aria-hidden="true">{}</span>
+          <img class="brand-logo" src="./logo.jpg" alt="LIWENJSON 桃花橘猫标识" />
           <span>LIWENJSON <small>v1.5.4</small></span>
         </a>
         <nav class="links" aria-label="页面章节">

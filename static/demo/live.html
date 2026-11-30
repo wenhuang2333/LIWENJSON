@@ -4,31 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LIWENJSON Live — Don't wait for valid JSON</title>
+    <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+    <link rel="apple-touch-icon" href="./logo.jpg" />
     <style>
+      /* 配色令牌在 ./theme.css（取自 logo.jpg 的水墨色板），这里只保留本页的别名。 */
       :root {
-        color-scheme: light dark;
-        --fg: #1f2328;
-        --muted: #6a737d;
-        --line: #d8dee4;
-        --bg: #ffffff;
-        --panel: #f6f8fa;
-        --ok: #1a7f37;
-        --warn: #9a6700;
-        --bad: #cf222e;
-        --accent: #0969da;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --fg: #e6edf3;
-          --muted: #8b949e;
-          --line: #30363d;
-          --bg: #0d1117;
-          --panel: #161b22;
-          --ok: #3fb950;
-          --warn: #d29922;
-          --bad: #f85149;
-          --accent: #58a6ff;
-        }
+        --fg: var(--ink);
       }
       * { box-sizing: border-box; }
       body {
@@ -76,7 +57,7 @@
         white-space: pre-wrap;
         word-break: break-all;
       }
-      .stream .cursor { background: var(--accent); color: #fff; }
+      .stream .cursor { background: var(--accent); color: var(--on-accent); }
       .members { margin-top: .5rem; }
       .member { font: 13px/1.7 ui-monospace, Menlo, monospace; }
       .member .mark { display: inline-block; width: 1.1rem; }
@@ -165,9 +146,14 @@
       footer { margin-top: 1.6rem; color: var(--muted); font-size: .82rem; }
       code { font: 12px ui-monospace, Menlo, monospace; }
     </style>
+    <link rel="stylesheet" href="./theme.css" />
   </head>
   <body>
     <main>
+      <header class="demo-brand">
+        <img src="./logo.jpg" alt="LIWENJSON 桃花橘猫标识" />
+        <a href="./index.html">LIWENJSON</a>
+      </header>
       <h1>LIWENJSON Live <small>Don't wait for valid JSON.</small></h1>
       <p class="lead">
         模型是一个码元一个码元写 JSON 的。左边是它已经写出来的内容，右边是 LIWENJSON

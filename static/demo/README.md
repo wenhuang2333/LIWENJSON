@@ -11,6 +11,8 @@
 | `mcp-claude-session.txt` | **真实 Claude Code 会话**的逐字节事件流（`claude --output-format stream-json`），录制于产品更名之前，因此保留旧服务名与旧工具名：会话 id、时间戳、模型名、工具入参、工具返回、`retry.prompt` 与原始 JSON 行 |
 | `index.html` | 交互控制台（线上首页）：本地 MCP 执行门（四个只读工具、`--print-config` 七种客户端、真实 JSON-RPC 往返）、修复工作台（五种安全档位、skip-prose、计划/记录/回灌提示）、执行门（骨架声明与 JSON Schema）、流式重放（delta 流与四个就绪数字）、深度预算（10 万层嵌套在 512/10 万/MAX_VALUE_DEPTH 三档预算下的判定）、22 条规则一键试用、字段就绪曲线、CLI 命令构造器与六种接入面；判定与修复全部由 `liwenjson.js` 现场计算，MCP 段落是 CLI 的真实输出 |
 | `liwenjson.js` | MoonBit → JavaScript 产物（由 `bash static/demo/build.sh` 生成，CI 校验它与源码同步） |
+| `logo.jpg` | 桃花橘猫水墨标识，用于三个演示页的 favicon、品牌区与主题取色 |
+| `theme.css` | 三个演示页共用的色板令牌，取自 `logo.jpg`：宣纸米、墨黑、桃花粉、橘猫橙、淡草绿，拒绝用朱砂、说明用花青。浅色 / 深色 / 跟随系统三套，页面只读语义别名（`--bg` `--panel` `--accent` `--ok` `--warn` `--bad` `--info` 等），不再各自写颜色 |
 | `mcp-demo.gif` / `mcp-demo.png` | MCP server 响应实录（由 `code/tests/media/render_mcp_gif.py` 按当前工具名与真实响应渲染） |
 | `screenshot.png` / `mcp-screenshot.png` | `index.html` / `mcp.html` 的当前版本静态截图（由 `code/tests/media/demo_visual_smoke.py` 刷新） |
 | `demo.mp4` / `live-demo.gif` | 当前版本的演示录屏与 `live.html` 片段（由 `code/tests/media/refresh.sh` 重新生成） |
