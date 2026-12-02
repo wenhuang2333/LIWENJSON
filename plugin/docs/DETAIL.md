@@ -33,6 +33,35 @@ the user.
   reason and no excerpt; `full` adds a redacted, bounded excerpt. Every line is
   valid JSON; oversized records become a fixed envelope.
 
+## Model-loop guard
+
+`src/loop.js` is a pure `SpinTracker`; `src/host.js` only feeds it
+`session/event` records and asks it before every `agent/pre-step`. One sample is
+one settled attempt: request, assistant reply, and every tool result for that
+reply. Parallel batches settle as one attempt. A normalized user message change
+starts a new series; a host re-sending the same question stays in the series.
+
+Progress is a non-error tool result or a normal completion. A failure key is
+`tool + error.name + error.code`; a wire key is route + normalized intent +
+context digest + claimed input. Four consecutive samples with no progress
+(default) trigger the strongest available rule. `SHORT_EQUAL_TOKENS` (equal
+`usage.outputTokens` below `loopShortTokens`) and
+`SAME_FIRST_CHAR_NO_PROGRESS` (same first visible code point in a short reply)
+are attached as evidence and may pause on their own when configured to `pause`.
+`ALTERNATING_FAILURE_NO_PROGRESS` is shadow by default.
+
+In enforce mode the pre-step is rejected before the model request. The
+`userQuestions.ask()` card offers `Continue once`, `Edit and continue`, and
+`Stop this run`. Continue once issues one atomic permit bound to the exact wire
+hash, consumed before the send and probed for progress; a probe that makes no
+progress pauses again. Edit queues a new request series and rejects the current
+step. Stop keeps the session stopped until a new user intent. A missing
+answerer (headless) or an unanswered card rejects and keeps the pause recorded.
+`agent/request-error` suppresses automatic retries while paused, and
+`llm/stream` throws `LIWENJSON_LOOP_PAUSED` before the adapter if a request
+slipped through. Auxiliary `purpose` requests are excluded. Logs carry digests
+and pause identities, never raw prompts.
+
 ## Schema subset
 
 The declaration is LIWENJSON's JSON-Schema subset, not full JSON Schema. The
@@ -53,5 +82,5 @@ unsupported ones.
 Set all options in the profile's `cordis.patch.yml`, in the `liwenjson-gate` row's
 `config`. `enabled: false` removes the guard and the evidence listener entirely.
 Unknown keys fail at activation. The 0.1.x → 0.2.0 mapping is in
-[`MIGRATION.md`](MIGRATION.md); 0.2.1 only tightens the missing-original
-precedence described above.
+[`MIGRATION.md`](MIGRATION.md); 0.2.1 tightened the missing-original precedence
+described above, and 0.3.0 adds the loop keys.

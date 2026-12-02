@@ -13,20 +13,19 @@ a later listener cannot turn its denial back into permission.
 It does **not** replace permission approval, filesystem protection, command
 sandboxing, or user-intent confirmation.
 
-> **Release status.** The public npm package is `liwenjson-dsh@0.2.0`
-> (published 2026-11-25). This checkout is the **unpublished**
-> `liwenjson-dsh@0.2.1` candidate, pinned to exact `liwenjson@1.5.4`.
-> Candidate results are working-tree evidence, not a publicly reproducible npm
-> release.
+> **Release status.** The public npm package is `liwenjson-dsh@0.3.0`
+> (published 2026-12-03). This checkout is `liwenjson-dsh@0.3.0`, pinned to
+> exact `liwenjson@1.5.4`.
 
 | | |
 | --- | --- |
-| Published npm package | `liwenjson-dsh@0.2.0` |
-| Working tree | `liwenjson-dsh@0.2.1` — unpublished candidate |
+| Published npm package | `liwenjson-dsh@0.3.0` |
+| Working tree | `liwenjson-dsh@0.3.0` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0` (Cordis bundle) |
 | Engine | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **exact `1.5.4`** (no caret range) |
 | Plugin identity | `liwenjson-dsh` (the Cordis module/row identity, not the public npm package name) |
 | Enforcement point | `ctx.tools.guard()`; `tools/pre-execute` only as a shadow fallback |
+| Loop pause point | `agent/pre-step` (before the model request); `llm/stream` blocks a slipped adapter send |
 | Default | `agent` profile, `enforce`, original-first, required schema, fail-closed |
 
 ## Install
@@ -34,18 +33,18 @@ sandboxing, or user-intent confirmation.
 Install the published package, pinning the public version:
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.2.0
+dsh plugin --profile <name> add liwenjson-dsh@0.3.0
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
-The 0.2.1 candidate is not available from npm. To test this checkout, link it:
+To test this checkout instead, link it:
 
 ```sh
 dsh plugin --profile <name> add link:/absolute/path/to/plugin
 ```
 
-The candidate bundle declares exact `liwenjson@1.5.4`; do not replace it with a
-caret range. Then edit that profile's `cordis.patch.yml`. A new session picks the
+The bundle declares exact `liwenjson@1.5.4`; do not replace it with a caret
+range. Then edit that profile's `cordis.patch.yml`. A new session picks the
 change up; a replaced package needs a restart.
 
 ## Turn it off
@@ -89,6 +88,14 @@ config:
 | `logLevel` | `summary` | `off` · `summary` (first reason line, no excerpt) · `full` (adds a redacted excerpt) |
 | `logMaxBytes` | `1048576` | Rotate once to `<path>.1` past this size |
 | `maxInputBytes` | `1048576` | Larger arguments are `unverifiable`, never silently allowed |
+| `loopGuard` | `inherit` | Model-loop pause: `inherit` follows `enforcement` (enforce pauses, shadow records); `enforce`; `shadow`; `off` removes all loop hooks |
+| `loopConsecutive` | `4` | Consecutive settled no-progress attempts before a pause; integer 2–16 |
+| `loopWindowMs` | `600000` | Evidence window, newest settled attempt included |
+| `loopShortTokens` | `10` | Equal output token counts below this limit are `SHORT_EQUAL_TOKENS` evidence |
+| `loopShortReplyBytes` | `256` | Replies at or below this many visible bytes are "short" for the first-character clue |
+| `loopShortEqual` | `pause` | `SHORT_EQUAL_TOKENS` can `pause` by itself or stay `evidence` |
+| `loopFirstChar` | `pause` | `SAME_FIRST_CHAR_NO_PROGRESS` can `pause` by itself or stay `evidence` |
+| `loopAlternating` | `shadow` | `ALTERNATING_FAILURE_NO_PROGRESS` records `would_pause` by default; `pause` asks the user |
 
 Unknown keys, including the removed 0.1.x names, fail at activation with a
 migration hint. See [`docs/MIGRATION.md`](docs/MIGRATION.md).
@@ -127,6 +134,55 @@ The table is re-derived from the real gate mapping by
 "Denied" is a guard denial: the pipeline hands the model `Error: <reason>` and
 nothing is dispatched. The structured identity is
 `{ name: "LIWENJSONError", code: "LIWENJSON_ARGUMENT_REFUSED" | "LIWENJSON_UNVERIFIABLE" | "LIWENJSON_GATE_ERROR" | "LIWENJSON_SCHEMA_UNSUPPORTED" }`.
+
+## Model-loop pause
+
+A model can spin without making progress because the host keeps re-sending the
+same question or keeps rejecting the same tool call. The plugin counts **settled
+attempts**: one request, its assistant reply, and every tool result belonging to
+that reply. Parallel tool batches settle as one attempt. A different normalized
+user message starts a new intent series; the same question re-sent by the host
+stays in the current series.
+
+Four consecutive settled attempts (configurable) with no confirmed progress
+trigger one of these rules:
+
+| Rule | Evidence |
+| --- | --- |
+| `SAME_FAILURE_NO_PROGRESS` | stable failure key: tool + `error.name`/`error.code` |
+| `SAME_WIRE_NO_PROGRESS` | the same semantic request: route + normalized intent + context digest + claimed input |
+| `SHORT_EQUAL_TOKENS` | identical `usage.outputTokens` below `loopShortTokens` |
+| `SAME_FIRST_CHAR_NO_PROGRESS` | identical first visible code point, short reply |
+| `ALTERNATING_FAILURE_NO_PROGRESS` | A B A B A B failure/reply pattern (shadow by default) |
+
+Progress means the host accepted the reply: a non-error tool result or a normal
+completion. A rejected or repeated call is not progress. A tool result carrying
+`error.name` / `error.code` is treated as a host rejection. The token and
+first-character clues are diagnostic: they are attached as `evidence` and can
+pause on their own only when `loopShortEqual` / `loopFirstChar` is `pause` (the
+default).
+
+`inherit` follows `enforcement`. In enforce mode the paused request is blocked
+**before** the model call at `agent/pre-step`; `agent/request-error` refuses an
+automatic retry, and `llm/stream` throws `LIWENJSON_LOOP_PAUSED` if a request
+somehow reaches the adapter. Shadow mode records `would_pause` and lets the
+request through.
+
+With a user-questions service the host shows one card with three options:
+
+- **Continue once** — one atomic permit, consumed before the next send. If that
+  authorized attempt still makes no progress, the next pre-step pauses again
+  (`CONTINUE_ONCE_NO_PROGRESS`).
+- **Edit and continue** — the original user instruction plus the edit is queued
+  as a new request series, and the current step is rejected.
+- **Stop this run** — the turn is rejected as `blocked` and stays stopped until
+  a new user intent message arrives.
+
+No answer, an unknown answer, or a missing answerer (headless) rejects the step
+and keeps the pause recorded; nothing is auto-allowed. Every decision is one
+JSONL record with `kind: "loop"`, digests instead of raw prompts, the rule, the
+attempt count, and the pause identity. Auxiliary requests (`purpose` set, such
+as title generation) are outside the conversation attempt count.
 
 ## Outcomes
 
@@ -249,20 +305,22 @@ DLP guarantee. Log files are created `0600` under a `0700` directory.
 These commands and the npm scripts in `package.json` are for a **source checkout**.
 The npm tarball intentionally excludes `test/` and `scripts/`.
 
-Current unpublished-candidate evidence against exact `liwenjson@1.5.4`:
-**71/71 unit tests, Schema 3/3, simulated E2E 5 calls / 2 denied, profile matrix
-5/5, and the tarball real-host check passed**. These are working-tree results,
-not registry-reproduction evidence; the older `1.5.3` records are kept
-separately in [`docs/RELEASE.md`](docs/RELEASE.md).
+Current evidence against exact `liwenjson@1.5.4`: **89/89 unit tests, Schema
+3/3, simulated E2E 5 calls / 2 denied, profile matrix 5/5, the tarball real-host
+check passed, and the real-Harness loop test blocked the fifth conversation
+request after exactly four settled failures**. The older `0.2.1` / `1.5.3`
+records are kept separately in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ```sh
-npm test                            # 71/71 unit/package/registry tests
+npm test                          # 89/89 gate, loop, package, registry tests
 node --test test/run.mjs          # gate unit + fake Cordis semantics
+node --test test/loop.mjs         # SpinTracker rules + pause protocol
 node test/e2e-simulated.mjs       # index.js -> apply -> guard -> engine -> log
 node test/profile-matrix.mjs --check
 node --test test/schema-matrix.mjs # supported keywords enforced; E070 refused
 CORDIS_PATH=/path/to/@deepseek-ai/cordis/lib/index.js node --test test/cordis-lifecycle.mjs
 node --test test/real-harness.mjs # real headless model loop (local gateway; skips if absent)
+node --test test/real-harness-loop.mjs # fake provider; fifth conversation request blocked
 bash scripts/tarball-check.sh     # npm tarball + isolated DSH_HOME install
 bash scripts/engine-compat.sh     # exact installed liwenjson API
 node scripts/bench.mjs            # latency budgets + session isolation
@@ -272,15 +330,10 @@ REAL_HARNESS=1 TARBALL=1 bash scripts/verify.sh <profile>  # full release gate
 REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # + committed-source gate
 ```
 
-Only after a future candidate is actually published, verify that released
-artifact against the registry itself:
+Verify the released artifact against the registry itself:
 
 ```sh
-node scripts/registry-check.mjs 0.2.1 --require-git-head
+node scripts/registry-check.mjs 0.3.0 --require-git-head
 ```
-
-The script reads the same `liwenjson-dsh` package identity from npm. It can
-check the public 0.2.0 artifact or a future release; no 0.2.1 post-publish
-result exists.
 
 Apache-2.0. See `LICENSE` and `NOTICE`.

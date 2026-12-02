@@ -10,18 +10,18 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 
 它**不代替**权限审批、文件系统保护、命令沙箱或用户意图确认。
 
-> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.2.0`（2026-11-25）。
-> 当前 checkout 是**未发布**的 `liwenjson-dsh@0.2.1` 候选，依赖精确
-> `liwenjson@1.5.4`。候选测试结果只是工作树证据，不是已公开可复现的 npm 发布。
+> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.3.0`（2026-12-03）。
+> 当前 checkout 为 `liwenjson-dsh@0.3.0`，依赖精确 `liwenjson@1.5.4`。
 
 | | |
 | --- | --- |
-| npm 公开发布包 | `liwenjson-dsh@0.2.0` |
-| 当前工作树 | `liwenjson-dsh@0.2.1` —— 未发布候选 |
+| npm 公开发布包 | `liwenjson-dsh@0.3.0` |
+| 当前工作树 | `liwenjson-dsh@0.3.0` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0`（Cordis bundle） |
 | 引擎 | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **精确 `1.5.4`**（无 caret 范围） |
 | 插件身份 | `liwenjson-dsh`（Cordis 模块/配置行身份，不是 npm 公开发布包名） |
 | 执行点 | `ctx.tools.guard()`；`tools/pre-execute` 仅作影子模式的兜底 |
+| 空转暂停点 | `agent/pre-step`（模型请求之前）；`llm/stream` 拦住漏过的适配器发送 |
 | 默认 | `agent` 档、`enforce`、original-first、required schema、fail-closed |
 
 ## 安装
@@ -29,17 +29,17 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 安装公开发布包，并钉住公开版本：
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.2.0
+dsh plugin --profile <name> add liwenjson-dsh@0.3.0
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
-0.2.1 候选不在 npm 上。要测试当前 checkout，用本地链接：
+要测试当前 checkout，用本地链接：
 
 ```sh
 dsh plugin --profile <name> add link:/absolute/path/to/plugin
 ```
 
-候选 bundle 声明精确 `liwenjson@1.5.4`，不要替换成 caret 范围。然后在该 profile
+bundle 声明精确 `liwenjson@1.5.4`，不要替换成 caret 范围。然后在该 profile
 的 `cordis.patch.yml` 里改配置。新会话生效；替换已安装的包需要重启。
 
 ## 关闭
@@ -81,6 +81,14 @@ config:
 | `logLevel` | `summary` | `off` · `summary`（reason 首行、无参数摘要）· `full`（附带脱敏摘要） |
 | `logMaxBytes` | `1048576` | 超过即轮转一次为 `<path>.1` |
 | `maxInputBytes` | `1048576` | 超过此大小的参数记为 `unverifiable`，绝不静默放行 |
+| `loopGuard` | `inherit` | 模型空转暂停：`inherit` 跟随 `enforcement`（enforce 暂停、shadow 记录）；`enforce`；`shadow`；`off` 移除全部空转钩子 |
+| `loopConsecutive` | `4` | 连续多少个已结算且无进展的尝试后暂停；整数 2–16 |
+| `loopWindowMs` | `600000` | 证据窗口，包含最新的已结算尝试 |
+| `loopShortTokens` | `10` | 低于此值且相等的输出 token 数是 `SHORT_EQUAL_TOKENS` 证据 |
+| `loopShortReplyBytes` | `256` | 可见文本不超过此字节数的回复视为“短回复”，用于首字符线索 |
+| `loopShortEqual` | `pause` | `SHORT_EQUAL_TOKENS` 可独立 `pause`，或仅作 `evidence` |
+| `loopFirstChar` | `pause` | `SAME_FIRST_CHAR_NO_PROGRESS` 可独立 `pause`，或仅作 `evidence` |
+| `loopAlternating` | `shadow` | `ALTERNATING_FAILURE_NO_PROGRESS` 默认只记 `would_pause`；`pause` 才询问用户 |
 
 未知键（包括 0.1.x 已移除的键）在激活期直接报错，并给出迁移提示；见
 [`docs/MIGRATION.md`](docs/MIGRATION.md)。
@@ -114,6 +122,43 @@ config:
 "拒绝"是一条 guard denial：pipeline 把 `Error: <reason>` 交给模型，工具函数体不执行。
 结构化错误身份是
 `{ name: "LIWENJSONError", code: "LIWENJSON_ARGUMENT_REFUSED" | "LIWENJSON_UNVERIFIABLE" | "LIWENJSON_GATE_ERROR" | "LIWENJSON_SCHEMA_UNSUPPORTED" }`。
+
+## 模型空转暂停
+
+宿主反复发送同一个问题，或反复拒绝同一个工具调用时，模型可能在空转、消耗 token。
+插件只统计**已结算尝试**：一次请求、它产生的 assistant 回复，以及属于该回复的全部
+工具结果。并行工具批次算一次尝试。用户消息归一化后不同，就开启新的意图序列；宿主
+重发同一个问题仍留在当前序列。
+
+连续 4 个（可配置）无进展的已结算尝试会触发以下规则之一：
+
+| 规则 | 证据 |
+| --- | --- |
+| `SAME_FAILURE_NO_PROGRESS` | 稳定的失败键：工具 + `error.name`/`error.code` |
+| `SAME_WIRE_NO_PROGRESS` | 同一语义请求：路由 + 归一化意图 + 上下文摘要 + 声称输入 |
+| `SHORT_EQUAL_TOKENS` | 相同的 `usage.outputTokens` 且低于 `loopShortTokens` |
+| `SAME_FIRST_CHAR_NO_PROGRESS` | 短回复的首个可见码点相同 |
+| `ALTERNATING_FAILURE_NO_PROGRESS` | A B A B A B 的失败/回复交替模式（默认影子） |
+
+进展指宿主接受了回复：工具结果非错误，或正常完成。被拒绝、被重复拒绝的调用不算进展。
+工具结果携带 `error.name` / `error.code` 视为宿主拒绝。token 与首字符线索是诊断性的：
+作为 `evidence` 附在更强的规则上；只有 `loopShortEqual` / `loopFirstChar` 为 `pause`
+（默认）时才能独立暂停。
+
+`inherit` 跟随 `enforcement`。enforce 下，被暂停的请求在 `agent/pre-step`
+**模型请求之前**就被拦住；`agent/request-error` 拒绝自动重试；若请求仍到达适配器，
+`llm/stream` 抛出 `LIWENJSON_LOOP_PAUSED`。shadow 只记录 `would_pause` 并放行。
+
+宿主提供 user-questions 服务时，会显示一张三个选项的卡片：
+
+- **Continue once** —— 一张原子许可，在下次发送前消费。若这次获准的尝试仍无进展，
+  下一次 pre-step 会再次暂停（`CONTINUE_ONCE_NO_PROGRESS`）。
+- **Edit and continue** —— 原用户指令加修改内容作为新的请求序列入队，当前步骤被拒绝。
+- **Stop this run** —— 本轮以 `blocked` 结束，直到新的用户意图消息到来前保持停止。
+
+没有回答、回答未知、或没有应答者（headless），都拒绝该步骤并保留暂停记录，绝不自动
+放行。每条判定都是 `kind: "loop"` 的 JSONL 记录，带摘要而非原始提示、规则、尝试数与
+暂停身份。辅助请求（带 `purpose`，如标题生成）不计入对话尝试。
 
 ## 结果
 
@@ -211,19 +256,21 @@ config:
 以下命令与 `package.json` 中的 npm scripts 仅适用于**源码 checkout**；npm tarball
 有意不包含 `test/` 与 `scripts/`。
 
-当前未发布候选在精确 `liwenjson@1.5.4` 上的证据：**单测 71/71、Schema 3/3、
-模拟 E2E 5 calls / 2 denied、profile matrix 5/5、tarball 真宿主检查通过**。这些是
-工作树结果，不是注册表可复现证据；旧 `1.5.3` 记录在
+当前在精确 `liwenjson@1.5.4` 上的证据：**单测 89/89、Schema 3/3、模拟 E2E
+5 calls / 2 denied、profile matrix 5/5、tarball 真宿主检查通过，以及真实 Harness
+空转测试在第 4 次稳定失败后拦住了第 5 次对话请求**。旧 `0.2.1` / `1.5.3` 记录在
 [`docs/RELEASE.md`](docs/RELEASE.md) 中单独保留。
 
 ```sh
-npm test                            # 71/71 单元/打包/注册表测试
+npm test                          # 89/89 gate、空转、打包、注册表测试
 node --test test/run.mjs          # gate 单元 + 仿 Cordis 语义
+node --test test/loop.mjs         # SpinTracker 规则 + 暂停协议
 node test/e2e-simulated.mjs       # index.js -> apply -> guard -> engine -> log
 node test/profile-matrix.mjs --check
 node --test test/schema-matrix.mjs # 支持的 schema 关键字生效，E070 拒绝
 CORDIS_PATH=/path/to/@deepseek-ai/cordis/lib/index.js node --test test/cordis-lifecycle.mjs
 node --test test/real-harness.mjs # 真实 headless 模型闭环（需要本地网关，否则跳过）
+node --test test/real-harness-loop.mjs # 假 provider；第 5 次对话请求被拦住
 bash scripts/tarball-check.sh     # npm tarball + 隔离 DSH_HOME 安装
 bash scripts/engine-compat.sh     # 当前精确安装的 liwenjson API
 node scripts/bench.mjs            # 延迟预算与会话隔离
@@ -233,13 +280,10 @@ REAL_HARNESS=1 TARBALL=1 bash scripts/verify.sh <profile>  # 完整发布门
 REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # 另加源码已提交门
 ```
 
-只有未来候选真正发布后，才用注册表本身核对已发布产物：
+用注册表本身核对已发布产物：
 
 ```sh
-node scripts/registry-check.mjs 0.2.1 --require-git-head
+node scripts/registry-check.mjs 0.3.0 --require-git-head
 ```
-
-脚本从 npm 读取同一个 `liwenjson-dsh` 包身份，可以检查公开的 0.2.0 产物或未来版本；
-0.2.1 目前没有发布后检查结果。
 
 Apache-2.0，见 `LICENSE` 与 `NOTICE`。

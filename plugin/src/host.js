@@ -14,11 +14,14 @@
  * inside an effect body would unregister the listener immediately.
  */
 import { createRequire } from 'node:module'
-import { resolveConfig, PROFILE_NOTES } from './config.js'
+import { resolveConfig, loopModeOf, PROFILE_NOTES } from './config.js'
 import {
   engineOptions, dispatchBindingOf, enforcementOf, inScope, MAX_REASON_CHARS, pickSubject, verdictOf,
 } from './gate.js'
 import { createLogger, excerptOf } from './log.js'
+import {
+  CHOICE_LABELS, LOOP_CHOICES, LOOP_RULES, SpinTracker, editResumeMessage, pauseQuestion, textOfMessage,
+} from './loop.js'
 
 export const name = 'liwenjson-dsh'
 export const inject = ['tools']
@@ -83,11 +86,25 @@ export function applyWithDeps(ctx, raw, deps = {}) {
   const headers = new Map()
   /** session id -> Map(refusal signature -> identical count) */
   const repeats = new Map()
+  const loopMode = loopModeOf(config)
+  const loop = loopMode === 'off' ? null : new SpinTracker({ config })
 
   // ── evidence listeners (Cordis owns their lifetime) ───────────────────────
 
   ctx.on('session/event', (session, event) => {
     const key = sessionKey(session)
+    if (loop !== null) {
+      try {
+        loop.observe(key, event)
+      } catch (error) {
+        logger.record({
+          kind: 'loop',
+          outcome: 'gate_error',
+          action: 'allow',
+          error: errorMessage(error),
+        })
+      }
+    }
     if (event?.type === 'tool/call') {
       const callId = event.data?.callId
       if (typeof callId === 'string') {
@@ -181,12 +198,257 @@ export function applyWithDeps(ctx, raw, deps = {}) {
     })
   }
 
+  // ── loop guard: model idling, pause, and user decision ────────────────────
+  //
+  // `agent/pre-step` is awaited before the loop opens a step, so a pause here
+  // blocks the model request itself. The user-questions service is optional;
+  // when it is absent (headless), the step is rejected and the pause stays
+  // recorded. `llm/stream` is a *synchronous* waterfall, so its listener must
+  // never return a Promise: it throws before `next()` to stop an adapter call
+  // that slipped past pre-step.
+  if (loop !== null) {
+    ctx.on('agent/pre-step', async (payload, next) => {
+      try {
+        if (payload?.signal?.aborted === true) return next()
+        const key = sessionKey(payload?.agent?.session)
+        const candidate = loop.beginStep(key, payload)
+        const decision = loop.evaluate(candidate)
+        if (decision.action !== 'pause') return next()
+
+        if (loopMode === 'shadow') {
+          logger.record({
+            kind: 'loop',
+            outcome: 'would_pause',
+            action: 'allow',
+            rule: decision.rule,
+            attempts: decision.attempts,
+            evidence: decision.evidence,
+            pauseId: decision.pause?.pauseId,
+          })
+          return next()
+        }
+
+        if (decision.rule === LOOP_RULES.STOPPED) {
+          logger.record({ kind: 'loop', outcome: 'stopped', action: 'deny', rule: decision.rule })
+          return { kind: 'reject' }
+        }
+
+        const pause = decision.pause
+        logger.record({
+          kind: 'loop',
+          outcome: 'paused',
+          action: 'deny',
+          rule: decision.rule,
+          attempts: decision.attempts,
+          evidence: decision.evidence,
+          pauseId: pause?.pauseId,
+          revision: pause?.revision,
+        })
+        const answer = await askLoopDecision(payload, pause, decision)
+        return await applyLoopDecision(payload, candidate, pause, answer, next)
+      } catch (error) {
+        logger.record({
+          kind: 'loop',
+          outcome: 'gate_error',
+          action: 'allow',
+          error: errorMessage(error),
+        })
+        return next()
+      }
+    })
+
+    ctx.on('agent/request-error', (payload, next) => {
+      try {
+        if (loopMode === 'enforce'
+          && loop.shouldBlockSend(sessionKey(payload?.agent?.session))) {
+          logger.record({
+            kind: 'loop',
+            outcome: 'blocked_retry',
+            action: 'deny',
+            reason: 'a loop pause is active; an automatic model retry is not allowed',
+          })
+          return undefined
+        }
+      } catch (error) {
+        logger.record({ kind: 'loop', outcome: 'gate_error', action: 'allow', error: errorMessage(error) })
+      }
+      return next()
+    })
+
+    ctx.on('llm/stream', (options, next) => {
+      try {
+        const purpose = options?.purpose
+        if (purpose !== undefined) return next()
+        const key = options?.sessionId === undefined ? null : String(options.sessionId)
+        if (key === null) return next()
+        loop.recordRequest(key, options)
+        if (loopMode === 'enforce' && loop.shouldBlockSend(key)) {
+          logger.record({
+            kind: 'loop',
+            outcome: 'blocked_send',
+            action: 'deny',
+            reason: 'LIWENJSON_LOOP_PAUSED: the model request was blocked at the adapter boundary',
+          })
+          const error = new Error(
+            'LIWENJSON_LOOP_PAUSED: the run is paused by the LIWENJSON loop guard; '
+            + 'the next model request was not sent',
+          )
+          error.code = 'LIWENJSON_LOOP_PAUSED'
+          throw error
+        }
+      } catch (error) {
+        if (error?.code === 'LIWENJSON_LOOP_PAUSED') throw error
+        logger.record({ kind: 'loop', outcome: 'gate_error', action: 'allow', error: errorMessage(error) })
+      }
+      return next()
+    })
+  }
+
+  /**
+   * Ask the host's user-questions service. The service is optional; an absent
+   * answerer is not permission to continue.
+   */
+  async function askLoopDecision(payload, pause, decision) {
+    const service = typeof ctx.get === 'function'
+      ? ctx.get('userQuestions')
+      : ctx.userQuestions
+    if (service === null || typeof service?.ask !== 'function') {
+      return { action: 'unavailable', reason: 'no user-questions answerer is available' }
+    }
+    try {
+      const answer = await service.ask({
+        agent: payload?.agent,
+        signal: payload?.signal,
+        questions: [pauseQuestion(pause, decision.evidence)],
+      })
+      return parseLoopAnswer(answer)
+    } catch (error) {
+      return { action: 'unavailable', reason: errorMessage(error) }
+    }
+  }
+
+  /** Map the answer card to one of the three protocol choices. */
+  function parseLoopAnswer(answer) {
+    const item = Array.isArray(answer?.answers)
+      ? answer.answers.find((entry) => entry?.id === 'liwenjson-loop')
+      : undefined
+    const selected = Array.isArray(item?.selected) ? item.selected : []
+    if (selected.includes(CHOICE_LABELS.continue)) return { action: LOOP_CHOICES.CONTINUE_ONCE }
+    if (selected.includes(CHOICE_LABELS.stop)) return { action: LOOP_CHOICES.STOP }
+    if (selected.includes(CHOICE_LABELS.edit)) {
+      return { action: LOOP_CHOICES.EDIT_RESUME, text: item?.custom ?? '' }
+    }
+    if (typeof item?.custom === 'string' && item.custom.trim().length > 0) {
+      return { action: LOOP_CHOICES.EDIT_RESUME, text: item.custom.trim() }
+    }
+    return { action: 'unknown' }
+  }
+
+  /** Apply the user's choice without ever widening it into a blanket allow. */
+  async function applyLoopDecision(payload, candidate, pause, answer, next) {
+    switch (answer.action) {
+      case LOOP_CHOICES.CONTINUE_ONCE: {
+        loop.grantPermit(pause, candidate)
+        if (!loop.consumePermit(candidate)) {
+          logger.record({
+            kind: 'loop',
+            outcome: 'resume_request_changed',
+            action: 'deny',
+            pauseId: pause?.pauseId,
+            reason: 'the request changed after the decision; the pause stays closed',
+          })
+          return { kind: 'reject' }
+        }
+        logger.record({
+          kind: 'loop',
+          outcome: 'resolved',
+          action: 'allow',
+          choice: LOOP_CHOICES.CONTINUE_ONCE,
+          pauseId: pause?.pauseId,
+        })
+        return next()
+      }
+      case LOOP_CHOICES.EDIT_RESUME: {
+        const text = typeof answer.text === 'string' ? answer.text.trim() : ''
+        if (text.length === 0) {
+          logger.record({
+            kind: 'loop',
+            outcome: 'unanswered',
+            action: 'deny',
+            choice: LOOP_CHOICES.EDIT_RESUME,
+            reason: 'no edited instruction was supplied; the pause stays closed',
+          })
+          return { kind: 'reject' }
+        }
+        const original = (Array.isArray(payload?.messages) ? payload.messages : [])
+          .filter((message) => message?.source?.kind === 'user')
+          .map((message) => textOfMessage(message))
+          .join('\n')
+        loop.resolveEdit(candidate)
+        const message = editResumeMessage(original, text)
+        if (typeof payload?.agent?.followup === 'function') {
+          try {
+            payload.agent.followup(message)
+            logger.record({
+              kind: 'loop',
+              outcome: 'resolved',
+              action: 'deny',
+              choice: LOOP_CHOICES.EDIT_RESUME,
+              pauseId: pause?.pauseId,
+              reason: 'the edited instruction was queued as a new request series',
+            })
+          } catch (error) {
+            logger.record({
+              kind: 'loop',
+              outcome: 'resolved',
+              action: 'deny',
+              choice: LOOP_CHOICES.EDIT_RESUME,
+              pauseId: pause?.pauseId,
+              error: errorMessage(error),
+              reason: 'the edited instruction could not be queued; send it as the next user message',
+            })
+          }
+        } else {
+          logger.record({
+            kind: 'loop',
+            outcome: 'resolved',
+            action: 'deny',
+            choice: LOOP_CHOICES.EDIT_RESUME,
+            pauseId: pause?.pauseId,
+            reason: 'this host cannot queue a follow-up; send the edit as the next user message',
+          })
+        }
+        return { kind: 'reject' }
+      }
+      case LOOP_CHOICES.STOP:
+        loop.resolveStop(candidate)
+        logger.record({
+          kind: 'loop',
+          outcome: 'resolved',
+          action: 'deny',
+          choice: LOOP_CHOICES.STOP,
+          pauseId: pause?.pauseId,
+        })
+        return { kind: 'reject' }
+      default:
+        logger.record({
+          kind: 'loop',
+          outcome: 'unanswered',
+          action: 'deny',
+          pauseId: pause?.pauseId,
+          reason: answer.reason ?? 'no valid choice was returned; the pause stays closed',
+        })
+        return { kind: 'reject' }
+    }
+  }
+
   // The effect body runs immediately; the returned disposer runs on unload.
   ctx.effect(() => () => {
     disposeGuard?.()
     recent.clear()
     headers.clear()
     repeats.clear()
+    loop?.clear()
   }, 'liwenjson-dsh state')
 
   logger.record({
@@ -201,6 +463,9 @@ export function applyWithDeps(ctx, raw, deps = {}) {
     onMissingSchema: config.onMissingSchema,
     onUnverifiable: config.onUnverifiable,
     onEngineError: config.onEngineError,
+    loopGuard: loopMode,
+    loopConsecutive: config.loopConsecutive,
+    loopShortTokens: config.loopShortTokens,
     surface: canGuard ? 'tools.guard' : 'tools/pre-execute',
     coverage: canGuard ? 'shared-tool-pipeline' : 'shadow-only',
     skipTools: [...config.skipTools],

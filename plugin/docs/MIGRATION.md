@@ -10,6 +10,11 @@ rule: in enforce mode, `onOriginalMissing: deny` now denies on its own and
 `onUnverifiable`. The default `canonicalize` and every shadow-mode outcome are
 unchanged.
 
+0.3.0 adds the model-loop guard and needs no migration. `loopGuard: inherit`
+follows the existing `enforcement` axis: enforce pushes, shadow records. Every
+other loop key has a default. To disable the new hooks entirely without
+changing the argument gate, set `loopGuard: off`.
+
 ## Why the version moved
 
 - The 0.1.x bundle called `disposeSession()` / `disposeGate()` **inside** a
@@ -58,7 +63,7 @@ they are never silently accepted.
 
 ## Safe rollout
 
-1. Install the public 0.2.0, or link the local 0.2.1 candidate after reviewing it.
+1. Install the public release, or link this checkout after reviewing it.
 2. Set `enforcement: shadow` and `logPath: ~/.dsh/liwenjson-gate.jsonl`.
 3. Run normal sessions; inspect `outcome` / `action` / `schema.source`.
 4. Resolve `unverifiable` causes (schema source, missing originals, oversized
@@ -71,8 +76,8 @@ they are never silently accepted.
 
 - Harness: `>=0.2.2-rc.2 <0.3.0` (`engines.dsh`).
 - Node: `>=20` for the package itself; the Harness requires its own newer Node.
-- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; the local `0.2.1`
-  candidate pins exact `liwenjson@1.5.4` and is not published.
+- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; `0.3.0` pins exact
+  `liwenjson@1.5.4`.
 
 ## Rolling back
 

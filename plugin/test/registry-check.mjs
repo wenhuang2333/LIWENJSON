@@ -18,7 +18,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const CHECK = fileURLToPath(new URL('../scripts/registry-check.mjs', import.meta.url))
-const VERSION = '0.2.1'
+const VERSION = '0.3.0'
 
 /** A synthetic package whose contents satisfy `scripts/package-check.mjs`. */
 function packageFiles(extra = {}) {
@@ -52,6 +52,7 @@ function packageFiles(extra = {}) {
     }),
     'src/gate.js': 'export const gate = () => {}\n',
     'src/host.js': 'export const host = () => {}\n',
+    'src/loop.js': 'export const loop = () => {}\n',
     'src/config.js': 'export const DEFAULTS = {}\n',
     'src/engine.js': 'export const engine = () => {}\n',
     'src/redact.js': 'export const redactSecrets = (text) => text\n',

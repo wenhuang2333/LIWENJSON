@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.3.0 — 2026-12-03
+
+Adds a model-loop guard above the argument gate. The gate still judges each
+call; the loop guard decides whether the run may send another model request at
+all.
+
+### Added
+
+- **Settled-attempt tracking.** One sample is one request, its assistant reply,
+  and every tool result belonging to that reply. Parallel batches settle once.
+  Progress is a non-error tool result or a normal completion. A changed
+  normalized user message starts a new intent series; a host re-sending the
+  same question stays in it.
+- **Rules.** `SAME_FAILURE_NO_PROGRESS` (stable tool + error identity),
+  `SAME_WIRE_NO_PROGRESS` (same route/intent/context/claimed input),
+  `SHORT_EQUAL_TOKENS` (equal `usage.outputTokens` below `loopShortTokens`),
+  `SAME_FIRST_CHAR_NO_PROGRESS` (same first visible code point in a short
+  reply), and `ALTERNATING_FAILURE_NO_PROGRESS` (A/B pattern, shadow by
+  default). Four consecutive no-progress samples trigger a pause.
+- **Pause protocol.** `agent/pre-step` rejects the next step before the model
+  request. A `userQuestions.ask()` card offers `Continue once`,
+  `Edit and continue`, or `Stop this run`. Continue grants one atomic permit
+  bound to the wire hash, consumed before the send; a probe with no progress
+  pauses again (`CONTINUE_ONCE_NO_PROGRESS`). Edit queues a new request series.
+  Stop keeps the run stopped until a new user intent.
+- **Fail-closed edges.** No answerer, no answer, or an unknown answer rejects
+  and keeps the pause recorded. `agent/request-error` suppresses automatic
+  retries while paused. `llm/stream` throws `LIWENJSON_LOOP_PAUSED` before the
+  adapter if a request slips past pre-step.
+- **Configuration.** `loopGuard` (`inherit` · `enforce` · `shadow` · `off`),
+  `loopConsecutive`, `loopWindowMs`, `loopShortTokens`, `loopShortReplyBytes`,
+  `loopShortEqual`, `loopFirstChar`, `loopAlternating`. `inherit` follows
+  `enforcement`; `off` removes all loop hooks.
+- **Logging.** `kind: "loop"` records (`paused`, `would_pause`, `resolved`,
+  `unanswered`, `stopped`, `blocked_retry`, `blocked_send`, `gate_error`) carry
+  digests, the rule, the attempt count, and the pause identity — never raw
+  prompts.
+
+### Tests
+
+- `test/loop.mjs`: 18 tests for rule selection, intent series, window expiry,
+  permit atomics, probe re-pause, stop, the answer card, and host wiring in
+  enforce/shadow/off modes.
+- `test/real-harness-loop.mjs`: a real `dsh headless` session against an
+  in-process fake OpenAI-compatible provider. The gate denies every `write`
+  call; the provider must see exactly four conversation requests, the fifth
+  pre-step must end the turn as `blocked`, the log must carry
+  `SAME_FAILURE_NO_PROGRESS` with four attempts, and `x.txt` must not exist.
+- The unit total is now 89/89 (56 gate, 18 loop, 10 package, 5 registry).
+
 ## 0.2.1 — 2026-11-26
 
 Fixes the eight findings in the 2026-11-26 review without changing the default

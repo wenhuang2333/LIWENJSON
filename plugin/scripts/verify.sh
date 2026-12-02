@@ -39,7 +39,7 @@ check "bundle entry exports apply/name/inject" \
 check "engine resolves from the plugin" \
   "node -e \"const { createRequire } = require('node:module'); const r = createRequire('$here/index.js'); process.exit(typeof r('liwenjson').analyze === 'function' ? 0 : 1)\""
 
-check "unit suite passes" "cd '$here' && node --test test/run.mjs test/package-check.mjs test/registry-check.mjs >/dev/null"
+check "unit suite passes" "cd '$here' && node --test test/run.mjs test/loop.mjs test/package-check.mjs test/registry-check.mjs >/dev/null"
 
 check "simulated end-to-end passes" "cd '$here' && node test/e2e-simulated.mjs >/dev/null"
 

@@ -40,7 +40,7 @@ check "packaged links, versions, locales, and source-only instructions are valid
 
 missing=0
 for path in \
-  index.js src/host.js src/gate.js src/config.js src/log.js src/redact.js cordis.patch.yml \
+  index.js src/host.js src/gate.js src/config.js src/log.js src/redact.js src/loop.js cordis.patch.yml \
   package.json README.md README.zh.md docs/CHANGELOG.md docs/MIGRATION.md \
   docs/DETAIL.md docs/RELEASE.md docs/EVAL_REAL_HARNESS.json locale/en.json locale/zh.json icon.png LICENSE NOTICE
 do
@@ -72,7 +72,7 @@ else
 fi
 
 check "the tarball contains only declared files" \
-  "test \"\$(grep -c '^package/' '$list')\" -eq 20"
+  "test \"\$(grep -c '^package/' '$list')\" -eq 21"
 
 export DSH_HOME="$tmp/dsh-home"
 check "tarball installs into an isolated DSH_HOME" \
