@@ -10,13 +10,13 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 
 它**不代替**权限审批、文件系统保护、命令沙箱或用户意图确认。
 
-> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.3.0`（2026-12-03）。
-> 当前 checkout 为 `liwenjson-dsh@0.3.0`，依赖精确 `liwenjson@1.5.4`。
+> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.3.1`（2026-12-03）。
+> 当前 checkout 为 `liwenjson-dsh@0.3.1`，依赖精确 `liwenjson@1.5.4`。
 
 | | |
 | --- | --- |
-| npm 公开发布包 | `liwenjson-dsh@0.3.0` |
-| 当前工作树 | `liwenjson-dsh@0.3.0` |
+| npm 公开发布包 | `liwenjson-dsh@0.3.1` |
+| 当前工作树 | `liwenjson-dsh@0.3.1` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0`（Cordis bundle） |
 | 引擎 | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **精确 `1.5.4`**（无 caret 范围） |
 | 插件身份 | `liwenjson-dsh`（Cordis 模块/配置行身份，不是 npm 公开发布包名） |
@@ -29,7 +29,7 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 安装公开发布包，并钉住公开版本：
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.3.0
+dsh plugin --profile <name> add liwenjson-dsh@0.3.1
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
@@ -283,7 +283,7 @@ REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # 另加源码已�
 用注册表本身核对已发布产物：
 
 ```sh
-node scripts/registry-check.mjs 0.3.0 --require-git-head
+node scripts/registry-check.mjs 0.3.1 --require-git-head
 ```
 
 Apache-2.0，见 `LICENSE` 与 `NOTICE`。

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const CHECK = fileURLToPath(new URL('../scripts/package-check.mjs', import.meta.url))
-const VERSION = '0.3.0'
+const VERSION = '0.3.1'
 
 function packageDir(mutate = () => {}) {
   const root = join(mkdtempSync(join(tmpdir(), 'liwenjson-package-check-')), 'package')

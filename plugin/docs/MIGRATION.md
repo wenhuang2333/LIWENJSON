@@ -10,7 +10,7 @@ rule: in enforce mode, `onOriginalMissing: deny` now denies on its own and
 `onUnverifiable`. The default `canonicalize` and every shadow-mode outcome are
 unchanged.
 
-0.3.0 adds the model-loop guard and needs no migration. `loopGuard: inherit`
+0.3.1 adds the model-loop guard and needs no migration. `loopGuard: inherit`
 follows the existing `enforcement` axis: enforce pushes, shadow records. Every
 other loop key has a default. To disable the new hooks entirely without
 changing the argument gate, set `loopGuard: off`.
@@ -76,7 +76,7 @@ they are never silently accepted.
 
 - Harness: `>=0.2.2-rc.2 <0.3.0` (`engines.dsh`).
 - Node: `>=20` for the package itself; the Harness requires its own newer Node.
-- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; `0.3.0` pins exact
+- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; `0.3.1` pins exact
   `liwenjson@1.5.4`.
 
 ## Rolling back

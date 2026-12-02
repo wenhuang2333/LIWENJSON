@@ -791,7 +791,7 @@ test('the entry exports the form the loader expects', () => {
   assert.equal(name, manifest.name)
   assert.deepEqual(inject, ['tools'])
   assert.equal(typeof apply, 'function')
-  assert.equal(manifest.version, '0.3.0')
+  assert.equal(manifest.version, '0.3.1')
   assert.equal(manifest.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(manifest.engines?.dsh, '>=0.2.2-rc.2 <0.3.0')
   assert.notEqual(manifest.private, true, 'a published bundle must not be private')

@@ -13,14 +13,14 @@ a later listener cannot turn its denial back into permission.
 It does **not** replace permission approval, filesystem protection, command
 sandboxing, or user-intent confirmation.
 
-> **Release status.** The public npm package is `liwenjson-dsh@0.3.0`
-> (published 2026-12-03). This checkout is `liwenjson-dsh@0.3.0`, pinned to
+> **Release status.** The public npm package is `liwenjson-dsh@0.3.1`
+> (published 2026-12-03). This checkout is `liwenjson-dsh@0.3.1`, pinned to
 > exact `liwenjson@1.5.4`.
 
 | | |
 | --- | --- |
-| Published npm package | `liwenjson-dsh@0.3.0` |
-| Working tree | `liwenjson-dsh@0.3.0` |
+| Published npm package | `liwenjson-dsh@0.3.1` |
+| Working tree | `liwenjson-dsh@0.3.1` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0` (Cordis bundle) |
 | Engine | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **exact `1.5.4`** (no caret range) |
 | Plugin identity | `liwenjson-dsh` (the Cordis module/row identity, not the public npm package name) |
@@ -33,7 +33,7 @@ sandboxing, or user-intent confirmation.
 Install the published package, pinning the public version:
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.3.0
+dsh plugin --profile <name> add liwenjson-dsh@0.3.1
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
@@ -333,7 +333,7 @@ REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # + committed-sour
 Verify the released artifact against the registry itself:
 
 ```sh
-node scripts/registry-check.mjs 0.3.0 --require-git-head
+node scripts/registry-check.mjs 0.3.1 --require-git-head
 ```
 
 Apache-2.0. See `LICENSE` and `NOTICE`.
