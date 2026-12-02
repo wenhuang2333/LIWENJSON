@@ -1,6 +1,6 @@
 {
   "name": "liwenjson-dsh",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "description": "DeepSeek Harness plugin: judge every call through the shared ToolExecutionPipeline with LIWENJSON before the tool body runs, and refuse the ones that are not exactly one executable reading.",
   "license": "Apache-2.0",

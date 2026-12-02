@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-03
+
+Packaging fix. 0.3.0 shipped the loop guard, but its packaged release notes
+quoted the old unpublished-candidate label as a historical example, and the
+post-publish content gate correctly read that as the current version's status.
+The phrase is gone; runtime behavior is unchanged. 0.3.1 supersedes 0.3.0.
+
 ## 0.3.0 — 2026-12-03
 
 Adds a model-loop guard above the argument gate. The gate still judges each
