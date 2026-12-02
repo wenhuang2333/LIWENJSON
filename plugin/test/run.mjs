@@ -197,7 +197,7 @@ test('disabled: no listener, no guard, no log record, no logger message', () => 
 test('apply leaves the evidence listener and guard registered; dispose removes them', () => {
   const { ctx, path } = gate()
   // The mount record proves activation; listener/guard counts prove it still works.
-  assert.equal(ctx.listenerCount, 1, 'session/event listener is still registered')
+  assert.equal(ctx.listenerCount, 4, 'session/event plus the three loop hooks are registered')
   assert.equal(ctx.guardCount, 1, 'tools.guard is still registered')
   assert.equal(lastLine(path).kind, 'mount')
   assert.equal(lastLine(path).outcome, 'active')
@@ -217,7 +217,7 @@ test('effect body runs at load, but its cleanup runs only at unload', () => {
   const { ctx } = gate()
   // One effect registered by the plugin; body must not have disposed the guard.
   assert.equal(ctx.guardCount, 1)
-  assert.equal(ctx.listenerCount, 1)
+  assert.equal(ctx.listenerCount, 4)
   ctx.dispose()
   assert.equal(ctx.guardCount, 0)
 })
@@ -791,7 +791,7 @@ test('the entry exports the form the loader expects', () => {
   assert.equal(name, manifest.name)
   assert.deepEqual(inject, ['tools'])
   assert.equal(typeof apply, 'function')
-  assert.equal(manifest.version, '0.2.1')
+  assert.equal(manifest.version, '0.3.0')
   assert.equal(manifest.dsh?.bundle?.patch, './cordis.patch.yml')
   assert.equal(manifest.engines?.dsh, '>=0.2.2-rc.2 <0.3.0')
   assert.notEqual(manifest.private, true, 'a published bundle must not be private')

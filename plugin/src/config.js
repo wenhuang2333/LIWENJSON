@@ -36,6 +36,28 @@ export const DEFAULTS = Object.freeze({
   logLevel: 'summary',
   logMaxBytes: 1048576,
   maxInputBytes: 1048576,
+  // Loop (model idling) guard. `inherit` follows `enforcement`: enforce blocks,
+  // shadow records `would_pause` and allows. `off` removes all loop hooks.
+  loopGuard: 'inherit',
+  // Consecutive settled no-progress attempts before a pause. Four means the
+  // fourth reply already repeated a previous one; the fifth request is blocked.
+  loopConsecutive: 4,
+  // Evidence window, newest settled attempt included.
+  loopWindowMs: 600000,
+  // A reply whose output token count is below this and equal across the
+  // consecutive samples is `SHORT_EQUAL_TOKENS`. Tokens come from the host's
+  // `assistant/message.usage.outputTokens`; absent usage is never replaced by
+  // a character count.
+  loopShortTokens: 10,
+  // A reply at or below this many visible bytes is "short" for the
+  // first-character clue.
+  loopShortReplyBytes: 256,
+  // pause | evidence — the product asks the user by default; `evidence`
+  // keeps the design document's shadow-first stance for calibration.
+  loopShortEqual: 'pause',
+  loopFirstChar: 'pause',
+  // pause | shadow — alternating A/B failures start in shadow.
+  loopAlternating: 'shadow',
 })
 
 export const PROFILES = Object.freeze(['permissive', 'interactive', 'execution', 'agent', 'strict'])
@@ -47,6 +69,9 @@ export const MISSING_SCHEMA_ACTIONS = Object.freeze(['deny', 'allow-with-warning
 export const UNVERIFIABLE_ACTIONS = Object.freeze(['deny', 'allow-with-warning'])
 export const ENGINE_ERROR_ACTIONS = Object.freeze(['deny', 'allow'])
 export const LOG_LEVELS = Object.freeze(['off', 'summary', 'full'])
+export const LOOP_GUARDS = Object.freeze(['inherit', 'enforce', 'shadow', 'off'])
+export const LOOP_CLUES = Object.freeze(['pause', 'evidence'])
+export const LOOP_ALTERNATING = Object.freeze(['pause', 'shadow'])
 
 /** What each engine profile means; enforcement is a separate axis. */
 export const PROFILE_NOTES = Object.freeze({
@@ -122,13 +147,34 @@ export function resolveConfig(raw = {}) {
     fail('onEngineError', `one of ${ENGINE_ERROR_ACTIONS.join(' | ')}`, config.onEngineError)
   }
   if (!LOG_LEVELS.includes(config.logLevel)) fail('logLevel', `one of ${LOG_LEVELS.join(' | ')}`, config.logLevel)
+  if (!LOOP_GUARDS.includes(config.loopGuard)) {
+    fail('loopGuard', `one of ${LOOP_GUARDS.join(' | ')}`, config.loopGuard)
+  }
+  if (!LOOP_CLUES.includes(config.loopShortEqual)) {
+    fail('loopShortEqual', `one of ${LOOP_CLUES.join(' | ')}`, config.loopShortEqual)
+  }
+  if (!LOOP_CLUES.includes(config.loopFirstChar)) {
+    fail('loopFirstChar', `one of ${LOOP_CLUES.join(' | ')}`, config.loopFirstChar)
+  }
+  if (!LOOP_ALTERNATING.includes(config.loopAlternating)) {
+    fail('loopAlternating', `one of ${LOOP_ALTERNATING.join(' | ')}`, config.loopAlternating)
+  }
+  if (!Number.isInteger(config.loopConsecutive) || config.loopConsecutive < 2 || config.loopConsecutive > 16) {
+    fail('loopConsecutive', 'an integer from 2 to 16', config.loopConsecutive)
+  }
+  for (const key of ['loopWindowMs', 'loopShortTokens', 'loopShortReplyBytes', 'logMaxBytes', 'maxInputBytes']) {
+    if (!Number.isInteger(config[key]) || config[key] < 1) fail(key, 'a positive integer', config[key])
+  }
   if (!Array.isArray(config.skipTools) || config.skipTools.some((name) => typeof name !== 'string')) {
     fail('skipTools', 'an array of strings', config.skipTools)
-  }
-  for (const key of ['logMaxBytes', 'maxInputBytes']) {
-    if (!Number.isInteger(config[key]) || config[key] < 1) fail(key, 'a positive integer', config[key])
   }
   if (typeof config.logPath !== 'string') fail('logPath', 'a string', config.logPath)
 
   return Object.freeze({ ...config, skipTools: Object.freeze([...config.skipTools]) })
+}
+
+/** `inherit` makes the loop guard follow the argument gate's enforcement. */
+export function loopModeOf(config) {
+  if (config.loopGuard === 'inherit') return config.enforcement === 'enforce' ? 'enforce' : 'shadow'
+  return config.loopGuard
 }

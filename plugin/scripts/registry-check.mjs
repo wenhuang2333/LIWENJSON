@@ -65,7 +65,7 @@ const leaked = files.filter((entry) => /^package\/(test|scripts|node_modules)\//
   || entry === 'package/PRODUCT.md' || entry.includes('publishToken'))
 check('the published tarball leaks no tests, scripts, or credentials', leaked.length === 0,
   leaked.join(' '))
-const expectedFiles = version === '0.2.0' ? 18 : 20
+const expectedFiles = version === '0.2.0' ? 18 : version === '0.2.1' ? 20 : 21
 check(`the published tarball has ${expectedFiles} files`,
   files.filter((entry) => entry.startsWith('package/')).length === expectedFiles)
 

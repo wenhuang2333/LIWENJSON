@@ -39,3 +39,21 @@
         logLevel: summary
         logMaxBytes: 1048576
         maxInputBytes: 1048576
+        # Loop (model idling) guard. inherit: follow enforcement (enforce pauses,
+        # shadow records would_pause); enforce; shadow; off (no loop hooks).
+        loopGuard: inherit
+        # Consecutive settled no-progress attempts before a pause. Four means the
+        # fourth reply repeats a previous one and the fifth request is blocked.
+        loopConsecutive: 4
+        # Evidence window in milliseconds, newest settled attempt included.
+        loopWindowMs: 600000
+        # Identical output token counts below this many are SHORT_EQUAL_TOKENS.
+        loopShortTokens: 10
+        # Replies at or below this many visible bytes are "short" for the
+        # first-character clue.
+        loopShortReplyBytes: 256
+        # pause | evidence — the short-reply clues ask the user by default.
+        loopShortEqual: pause
+        loopFirstChar: pause
+        # pause | shadow — alternating A/B failures start in shadow.
+        loopAlternating: shadow
