@@ -10,13 +10,13 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 
 它**不代替**权限审批、文件系统保护、命令沙箱或用户意图确认。
 
-> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.3.1`（2026-12-03）。
-> 当前 checkout 为 `liwenjson-dsh@0.3.1`，依赖精确 `liwenjson@1.5.4`。
+> **发布状态。** npm 公开发布包是 `liwenjson-dsh@0.3.2`（2026-12-04）。
+> 当前 checkout 为 `liwenjson-dsh@0.3.2`，依赖精确 `liwenjson@1.5.4`。
 
 | | |
 | --- | --- |
-| npm 公开发布包 | `liwenjson-dsh@0.3.1` |
-| 当前工作树 | `liwenjson-dsh@0.3.1` |
+| npm 公开发布包 | `liwenjson-dsh@0.3.2` |
+| 当前工作树 | `liwenjson-dsh@0.3.2` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0`（Cordis bundle） |
 | 引擎 | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **精确 `1.5.4`**（无 caret 范围） |
 | 插件身份 | `liwenjson-dsh`（Cordis 模块/配置行身份，不是 npm 公开发布包名） |
@@ -29,7 +29,7 @@ waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
 安装公开发布包，并钉住公开版本：
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.3.1
+dsh plugin --profile <name> add liwenjson-dsh@0.3.2
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
@@ -256,13 +256,13 @@ config:
 以下命令与 `package.json` 中的 npm scripts 仅适用于**源码 checkout**；npm tarball
 有意不包含 `test/` 与 `scripts/`。
 
-当前在精确 `liwenjson@1.5.4` 上的证据：**单测 89/89、Schema 3/3、模拟 E2E
+当前在精确 `liwenjson@1.5.4` 上的证据：**单测 93/93、Schema 3/3、模拟 E2E
 5 calls / 2 denied、profile matrix 5/5、tarball 真宿主检查通过，以及真实 Harness
 空转测试在第 4 次稳定失败后拦住了第 5 次对话请求**。旧 `0.2.1` / `1.5.3` 记录在
 [`docs/RELEASE.md`](docs/RELEASE.md) 中单独保留。
 
 ```sh
-npm test                          # 89/89 gate、空转、打包、注册表测试
+npm test                          # 93/93 gate、空转、打包、注册表测试
 node --test test/run.mjs          # gate 单元 + 仿 Cordis 语义
 node --test test/loop.mjs         # SpinTracker 规则 + 暂停协议
 node test/e2e-simulated.mjs       # index.js -> apply -> guard -> engine -> log
@@ -283,7 +283,7 @@ REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # 另加源码已�
 用注册表本身核对已发布产物：
 
 ```sh
-node scripts/registry-check.mjs 0.3.1 --require-git-head
+node scripts/registry-check.mjs 0.3.2 --require-git-head
 ```
 
 Apache-2.0，见 `LICENSE` 与 `NOTICE`。

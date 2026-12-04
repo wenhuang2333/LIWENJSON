@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, extname, join, resolve } from 'node:path'
 
 const args = process.argv.slice(2)
 const requirePublished = args.includes('--published')
@@ -24,6 +24,22 @@ for (const file of markdown) {
       throw new Error(`broken packaged link: ${file.slice(root.length + 1)} -> ${target}`)
     }
   }
+}
+
+const iconExport = manifest.exports !== null && typeof manifest.exports === 'object'
+  ? manifest.exports['./icon']
+  : undefined
+const declaredIcon = typeof iconExport === 'string'
+  ? iconExport
+  : typeof manifest.icon === 'string' ? manifest.icon : undefined
+if (declaredIcon !== undefined) {
+  const iconPath = resolve(root, declaredIcon)
+  if (!existsSync(iconPath)) throw new Error(`icon is missing: ${declaredIcon}`)
+  if (!['.svg', '.png', '.jpg', '.jpeg', '.webp'].includes(extname(iconPath).toLowerCase())) {
+    throw new Error(`icon must be SVG, PNG, JPEG, or WebP: ${declaredIcon}`)
+  }
+  const bytes = statSync(iconPath).size
+  if (bytes > 256 * 1024) throw new Error(`icon exceeds 256 KiB: ${declaredIcon} (${bytes} bytes)`)
 }
 
 const release = readFileSync(join(root, 'docs/RELEASE.md'), 'utf8')

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.2 — 2026-12-04
+
+Packaging and documentation fix. DSH reads plugin metadata icons with a 256 KiB
+limit; 0.3.1 shipped a 316,746-byte 512×512 PNG, so the plugin manager reported
+`icon exceeds 256 KiB` after install or update. The icon is now a 512×512
+8-bit indexed PNG (250 colors, Riemersma dithering, 108,147 bytes) carrying the
+same artwork. `README.md` gains a Chinese introduction after the English one.
+The package gate now rejects a declared icon that is missing, has an
+unsupported type, or exceeds 256 KiB. Runtime behavior is unchanged.
+
+### Tests
+
+- `test/package-check.mjs`: four icon cases (within limit, oversized, missing,
+  unsupported type); the unit total is 93/93.
+
 ## 0.3.1 — 2026-12-03
 
 Packaging fix. 0.3.0 shipped the loop guard, but its packaged release notes

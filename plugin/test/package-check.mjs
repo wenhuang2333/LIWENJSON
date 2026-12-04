@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const CHECK = fileURLToPath(new URL('../scripts/package-check.mjs', import.meta.url))
-const VERSION = '0.3.1'
+const VERSION = '0.3.2'
 
 function packageDir(mutate = () => {}) {
   const root = join(mkdtempSync(join(tmpdir(), 'liwenjson-package-check-')), 'package')
@@ -56,6 +56,45 @@ test('an unpublished marker is allowed for a candidate but rejected for a publis
   })
   assert.match(check(root), /packaged content checks passed/)
   assert.throws(() => check(root, '--published'), /unpublished candidate/)
+})
+
+test('a declared icon within the DSH metadata limit passes', () => {
+  const root = packageDir((files) => {
+    files['package.json'] = JSON.stringify({
+      name: 'liwenjson-dsh', version: VERSION, exports: { './icon': './icon.png' },
+    })
+    files['icon.png'] = 'x'.repeat(1024)
+  })
+  assert.match(check(root), /packaged content checks passed/)
+})
+
+test('the gate rejects an oversized plugin icon', () => {
+  const root = packageDir((files) => {
+    files['package.json'] = JSON.stringify({
+      name: 'liwenjson-dsh', version: VERSION, exports: { './icon': './icon.png' },
+    })
+    files['icon.png'] = 'x'.repeat(256 * 1024 + 1)
+  })
+  assert.throws(() => check(root), /icon exceeds 256 KiB/)
+})
+
+test('the gate rejects a declared icon that is missing', () => {
+  const root = packageDir((files) => {
+    files['package.json'] = JSON.stringify({
+      name: 'liwenjson-dsh', version: VERSION, exports: { './icon': './icon.png' },
+    })
+  })
+  assert.throws(() => check(root), /icon is missing/)
+})
+
+test('the gate rejects an unsupported icon type', () => {
+  const root = packageDir((files) => {
+    files['package.json'] = JSON.stringify({
+      name: 'liwenjson-dsh', version: VERSION, exports: { './icon': './icon.bmp' },
+    })
+    files['icon.bmp'] = 'x'
+  })
+  assert.throws(() => check(root), /icon must be SVG, PNG, JPEG, or WebP/)
 })
 
 test('the gate rejects invalid real-host dispatch evidence', () => {

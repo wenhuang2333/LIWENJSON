@@ -15,6 +15,10 @@ follows the existing `enforcement` axis: enforce pushes, shadow records. Every
 other loop key has a default. To disable the new hooks entirely without
 changing the argument gate, set `loopGuard: off`.
 
+0.3.2 is a packaging-only release: the plugin icon is re-encoded below DSH's
+256 KiB metadata limit and `README.md` gains a Chinese introduction. Runtime
+behavior and configuration are unchanged; no migration is needed.
+
 ## Why the version moved
 
 - The 0.1.x bundle called `disposeSession()` / `disposeGate()` **inside** a
@@ -76,7 +80,7 @@ they are never silently accepted.
 
 - Harness: `>=0.2.2-rc.2 <0.3.0` (`engines.dsh`).
 - Node: `>=20` for the package itself; the Harness requires its own newer Node.
-- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; `0.3.1` pins exact
+- Engine: the public `0.2.0` declares `liwenjson ^1.5.3`; `0.3.2` pins exact
   `liwenjson@1.5.4`.
 
 ## Rolling back

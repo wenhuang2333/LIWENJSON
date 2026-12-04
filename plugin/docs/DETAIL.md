@@ -83,4 +83,4 @@ Set all options in the profile's `cordis.patch.yml`, in the `liwenjson-gate` row
 `config`. `enabled: false` removes the guard and the evidence listener entirely.
 Unknown keys fail at activation. The 0.1.x → 0.2.0 mapping is in
 [`MIGRATION.md`](MIGRATION.md); 0.2.1 tightened the missing-original precedence
-described above, and 0.3.1 adds the loop keys.
+described above; 0.3.1 added the loop keys, and 0.3.2 changes packaging only.

@@ -13,14 +13,28 @@ a later listener cannot turn its denial back into permission.
 It does **not** replace permission approval, filesystem protection, command
 sandboxing, or user-intent confirmation.
 
-> **Release status.** The public npm package is `liwenjson-dsh@0.3.1`
-> (published 2026-12-03). This checkout is `liwenjson-dsh@0.3.1`, pinned to
+## 中文简介
+
+在 DeepSeek Harness 里，于**工具函数体真正运行之前**，判定每一次经过**共享
+ToolExecutionPipeline** 的调用；不是"恰好一种可执行读法"的，就拒绝。
+
+执行门只有躲不开才有意义。模型可以自己决定调不调用的工具只是建议；Harness 自己的
+执行前策略不是。本插件坐在 `ctx.tools.guard()` 上——它位于可扩展的
+`tools/pre-execute` waterfall 与审批之后，是单调拒绝点：guard 没有 allow 返回值，
+后续 listener 无法把已经拒绝的调用重新放行。
+
+它**不代替**权限审批、文件系统保护、命令沙箱或用户意图确认。
+
+完整中文说明见 [README.zh.md](README.zh.md)。
+
+> **Release status.** The public npm package is `liwenjson-dsh@0.3.2`
+> (published 2026-12-04). This checkout is `liwenjson-dsh@0.3.2`, pinned to
 > exact `liwenjson@1.5.4`.
 
 | | |
 | --- | --- |
-| Published npm package | `liwenjson-dsh@0.3.1` |
-| Working tree | `liwenjson-dsh@0.3.1` |
+| Published npm package | `liwenjson-dsh@0.3.2` |
+| Working tree | `liwenjson-dsh@0.3.2` |
 | Harness | DeepSeek Harness `>=0.2.2-rc.2 <0.3.0` (Cordis bundle) |
 | Engine | [`liwenjson`](https://www.npmjs.com/package/liwenjson) **exact `1.5.4`** (no caret range) |
 | Plugin identity | `liwenjson-dsh` (the Cordis module/row identity, not the public npm package name) |
@@ -33,7 +47,7 @@ sandboxing, or user-intent confirmation.
 Install the published package, pinning the public version:
 
 ```sh
-dsh plugin --profile <name> add liwenjson-dsh@0.3.1
+dsh plugin --profile <name> add liwenjson-dsh@0.3.2
 dsh --profile <name> --dump-config | grep -A4 'id: liwenjson-gate'
 ```
 
@@ -305,14 +319,14 @@ DLP guarantee. Log files are created `0600` under a `0700` directory.
 These commands and the npm scripts in `package.json` are for a **source checkout**.
 The npm tarball intentionally excludes `test/` and `scripts/`.
 
-Current evidence against exact `liwenjson@1.5.4`: **89/89 unit tests, Schema
+Current evidence against exact `liwenjson@1.5.4`: **93/93 unit tests, Schema
 3/3, simulated E2E 5 calls / 2 denied, profile matrix 5/5, the tarball real-host
 check passed, and the real-Harness loop test blocked the fifth conversation
 request after exactly four settled failures**. The older `0.2.1` / `1.5.3`
 records are kept separately in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ```sh
-npm test                          # 89/89 gate, loop, package, registry tests
+npm test                          # 93/93 gate, loop, package, registry tests
 node --test test/run.mjs          # gate unit + fake Cordis semantics
 node --test test/loop.mjs         # SpinTracker rules + pause protocol
 node test/e2e-simulated.mjs       # index.js -> apply -> guard -> engine -> log
@@ -333,7 +347,7 @@ REQUIRE_TRACKED=1 TARBALL=1 bash scripts/verify.sh <profile>  # + committed-sour
 Verify the released artifact against the registry itself:
 
 ```sh
-node scripts/registry-check.mjs 0.3.1 --require-git-head
+node scripts/registry-check.mjs 0.3.2 --require-git-head
 ```
 
 Apache-2.0. See `LICENSE` and `NOTICE`.

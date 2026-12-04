@@ -18,7 +18,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const CHECK = fileURLToPath(new URL('../scripts/registry-check.mjs', import.meta.url))
-const VERSION = '0.3.1'
+const VERSION = '0.3.2'
 
 /** A synthetic package whose contents satisfy `scripts/package-check.mjs`. */
 function packageFiles(extra = {}) {
